@@ -82,7 +82,20 @@ namespace Kaznachey.FiscalDevice
 
         public Result EndOfDay()
         {
-            throw new NotImplementedException();
+            fiscalPrinter.open();
+            if (fiscalPrinter.isOpened())
+            {
+                // Set param to print Z-report
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
+                // Print report
+                fiscalPrinter.report();
+                if (fiscalPrinter.checkDocumentClosed() < 0)
+                {
+                    WriteTrace(TraceLevel.Error, $"Error while printing Z-report: {fiscalPrinter.errorDescription()}");
+                    RaiseError(fiscalPrinter.errorCode(), fiscalPrinter.errorDescription());
+                }
+            }
+            fiscalPrinter.close();
         }
 
         public Result Install(FiscalDeviceConfiguration configuration)
@@ -98,14 +111,18 @@ namespace Kaznachey.FiscalDevice
 
             // Test the connection
             fiscalPrinter.open();
-            bool isOpened = fiscalPrinter.isOpened();
-            if (isOpened)
+            int madeSound = -1;
+            if (fiscalPrinter.isOpened())
             {
+                // TO DO: Get cashiers name from the settings and set the parameter to fiscal device
+                // TO DO: Move the parameter below into the settings
+                // Do not print receipts when opening the shift 
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
                 SetCurrentTime();
-                fiscalPrinter.beep();
+                madeSound = fiscalPrinter.beep();
             }
             fiscalPrinter.close();
-            return new Result(isOpened);
+            return new Result(madeSound >= 0);
         }
 
         public void Notify(int notificationId)
@@ -154,7 +171,41 @@ namespace Kaznachey.FiscalDevice
 
         private void SetCurrentTime()
         {
+            WriteTrace(TraceLevel.Verbose, $"Setting date and time: {DateTime.Now}");
             fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_DATE_TIME, DateTime.Now);
+        }
+
+        private void RaiseError(int errorCode, string errorDescription)
+        {
+            SkiDataErrorCode sdErrorCode = SkiDataErrorCode.Ok;
+            bool fiscalDeviceReady = true;
+            switch (errorCode)
+            {
+                case 1:   // 001 - LIBFPTR_ERROR_CONNECTION_DISABLED - Соединение не установлено
+                case 2:   // 002 - LIBFPTR_ERROR_NO_CONNECTION - Нет связи
+                case 3:   // 003 - LIBFPTR_ERROR_PORT_BUSY - Порт занят
+                case 4:   // 004 - LIBFPTR_ERROR_PORT_NOT_AVAILABLE - Порт недоступен
+                    sdErrorCode = SkiDataErrorCode.CommunicationError;
+                    fiscalDeviceReady = false;
+                    break;
+                case 5:   // 005 - LIBFPTR_ERROR_INCORRECT_DATA - Некорректные данные от устройства
+                case 6:   // 006 - LIBFPTR_ERROR_INTERNAL - Внутренняя ошибка библиотеки
+                case 8:   // 008 - LIBFPTR_ERROR_NO_REQUIRED_PARAM - Не найден обязательный параметр
+                case 9:   // 009 - LIBFPTR_ERROR_INVALID_SETTINGS - Некорректные настройки
+                case 10:  // 010 - LIBFPTR_ERROR_NOT_CONFIGURED - Драйвер не настроен
+                case 14:  // 014 - LIBFPTR_ERROR_NOT_LOADED - Не удалось загрузить библиотеку -- ОСТАНОВИЛСЯ ТУТ
+                    sdErrorCode = SkiDataErrorCode.ConfigurationError;
+                    fiscalDeviceReady = false;
+                    break;
+                case 7:   // 007 - LIBFPTR_ERROR_UNSUPPORTED_CAST - Неподдерживаемое преобразование типа параметра
+                case 11:  // 011 - LIBFPTR_ERROR_NOT_SUPPORTED - Не поддерживается в данной версии (драйвера или ККТ)
+                case 12:  // 012 - LIBFPTR_ERROR_INVALID_MODE - Не поддерживается в данном режиме
+                case 13:  // 013 - LIBFPTR_ERROR_INVALID_PARAM - Нeкорректное значение параметра
+                    sdErrorCode = SkiDataErrorCode.OtherWarning;
+                    fiscalDeviceReady = true;
+                    break;
+            }
+            this.ErrorOccurred?.Invoke(this, new ErrorOccurredEventArgs(errorDescription, sdErrorCode, fiscalDeviceReady);
         }
         #endregion
     }
