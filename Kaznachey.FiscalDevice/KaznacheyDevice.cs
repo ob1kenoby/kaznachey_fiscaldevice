@@ -60,7 +60,7 @@ namespace Kaznachey.FiscalDevice
 
         public void Dispose()
         {
-            throw new NotImplementedException();
+            this.fiscalPrinter.destroy();
         }
 
         public Result EndOfDay()
@@ -71,16 +71,27 @@ namespace Kaznachey.FiscalDevice
         public Result Install(FiscalDeviceConfiguration configuration)
         {
             //@"C:\Users\mise\Documents\FDI\FDITest\fptr10.dll"
-            IFptr fiscalPrinter = new Fptr();
+            this.fiscalPrinter = new Fptr();
+
             // Sets model of the printer to Kaznachey
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString());
+            string fiscalModel = Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString();
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, fiscalModel);
+
             // Connection via Ethernet
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, Constants.LIBFPTR_PORT_TCPIP.ToString());
-            string[] IPSettings = configuration.CommunicationChannel.Split(':');
+            string connection = Constants.LIBFPTR_PORT_TCPIP.ToString();
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, connection);
+            WriteTrace(TraceLevel.Verbose, $"Installing Fiscal Device {fiscalModel} via {connection}.");
+
             // Sets IP address and port of fiscal device
+            // Sets MAC to fiscal device
+            string[] IPSettings = configuration.CommunicationChannel.Split(':');
             fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS, IPSettings[0]);
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, IPSettings[1]);
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPPORT, IPSettings[1]);
             fiscalPrinter.applySingleSettings();
+            WriteTrace(TraceLevel.Verbose, $"Connection Settings: {fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS)}:" +
+                $"{fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
+
+            // Test the connection
             fiscalPrinter.open();
             fiscalPrinter.beep();
             bool isOpened = fiscalPrinter.isOpened();
@@ -122,11 +133,8 @@ namespace Kaznachey.FiscalDevice
         #region Methods
         private void WriteTrace(TraceLevel traceLevel, string text)
         {
-            string s = String.Format(CultureInfo.InvariantCulture, "Kaznachey.FiscalDevice." + text);
-            if (Trace != null)
-            {
-                Trace(this, new TraceEventArgs(s, traceLevel))
-            }
+            string traceText = String.Format(CultureInfo.InvariantCulture, "Kaznachey.FiscalDevice: " + text);
+            Trace?.Invoke(this, new TraceEventArgs(traceText, traceLevel));
         }
         #endregion
     }
