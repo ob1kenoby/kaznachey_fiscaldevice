@@ -1,0 +1,2346 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>SkiData.FiscalDeviceInterface</name>
+    </assembly>
+    <members>
+        <member name="T:SkiData.FiscalDevices.ForeignCurrencyAmount">
+            <summary>
+            Represents an amount in foreign currency.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ForeignCurrencyAmount.#ctor(System.Decimal,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/> class.
+            </summary>
+            <param name="amount">The amount.</param>
+            <param name="currency">The currency.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ForeignCurrencyAmount.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ForeignCurrencyAmount.op_Equality(SkiData.FiscalDevices.ForeignCurrencyAmount,SkiData.FiscalDevices.ForeignCurrencyAmount)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/> objects.
+            The result specifies whether the values of the <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Amount"/> and
+            <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Currency"/> properties of the two <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/>
+            objects are equal.
+            </summary>
+            <param name="foreignCurrencyAmount1">A <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/> object to compare.</param>
+            <param name="foreignCurrencyAmount2">A <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/> object to compare.</param>
+            <returns>
+            <see langword="true"/> if the <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Amount"/> and <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Currency"/> values of the
+            objects to compare are equal; otherwise, <see langword="false"/>.
+            </returns>
+            <example>
+            A sample usage of the equality operator may look like:
+            <code source="..\Source\CodeSamples.cs" region="ForeignCurrencyAmountEquality"/>
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ForeignCurrencyAmount.op_Inequality(SkiData.FiscalDevices.ForeignCurrencyAmount,SkiData.FiscalDevices.ForeignCurrencyAmount)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/> objects.
+            The result specifies whether the values of the <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Amount"/> or
+            <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Currency"/> properties of the two <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/>
+            objects are not equal.
+            </summary>
+            <param name="foreignCurrencyAmount1">A <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/> object to compare.</param>
+            <param name="foreignCurrencyAmount2">A <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/> object to compare.</param>
+            <returns>
+            <see langword="true"/> if the <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Amount"/> or <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Currency"/> values of the
+            objects to compare are not equal; otherwise, <see langword="false"/>.
+            </returns>
+            <example>See the code sample for <see cref="M:SkiData.FiscalDevices.ForeignCurrencyAmount.op_Equality(SkiData.FiscalDevices.ForeignCurrencyAmount,SkiData.FiscalDevices.ForeignCurrencyAmount)"/>.</example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ForeignCurrencyAmount.Equals(System.Object)">
+            <summary>
+            Determines whether the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/>.
+            </summary>
+            <param name="obj">The <see cref="T:System.Object"/> to compare with the current <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/>.</param>
+            <returns>
+            true if the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/>; otherwise, false.
+            </returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ForeignCurrencyAmount.GetHashCode">
+            <summary>
+            Returns a hash code for the current <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/>.
+            </summary>
+            <returns>
+            An integer value that specifies a hash value for the current <see cref="T:SkiData.FiscalDevices.ForeignCurrencyAmount"/>.
+            </returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ForeignCurrencyAmount.None">
+            <summary>
+            Represents the value when no foreign currency was used.
+            </summary>
+            <value>The value when no foreign currency was used.</value>
+            <example>See the code sample for <see cref="M:SkiData.FiscalDevices.ForeignCurrencyAmount.op_Equality(SkiData.FiscalDevices.ForeignCurrencyAmount,SkiData.FiscalDevices.ForeignCurrencyAmount)"/>.</example>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Amount">
+            <summary>
+            Gets the amount.
+            </summary>
+            <value>The amount.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ForeignCurrencyAmount.Currency">
+            <summary>
+            Gets the currency code.
+            </summary>
+            <value>The currency code as defined in EN 24217/ISO 4217.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.Payment">
+            <summary>
+            Represents a payment.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Payment.#ctor(System.Decimal,SkiData.FiscalDevices.PaymentType,System.String,System.String,SkiData.FiscalDevices.ForeignCurrencyAmount,System.Decimal)">
+            <summary>
+            	<font color="red">This constructor is new in FDI version 3.0.</font>
+            	<para>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.Payment"/> class.
+            </para>
+            </summary>
+            <param name="amount">The amount.</param>
+            <param name="paymentType">The type of the payment.</param>
+            <param name="name">The name.</param>
+            <param name="description">The description.</param>
+            <param name="foreignCurrencyAmount">The foreign currency amount.</param>
+            <param name="change">The change given.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Payment.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Payment.Amount">
+            <summary>
+            Gets the amount.
+            </summary>
+            <remarks>
+            If the payment was carried out in a foreign currency, this value
+            will represent the equivalent of <see cref="P:SkiData.FiscalDevices.Payment.ForeignCurrencyAmount"/>
+            in system currency.
+            </remarks>
+            <value>The amount.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Payment.Change">
+            <summary>
+            <font color="red">This property is new in FDI version 3.0.</font>
+            <para>
+            Gets the change.
+            </para>
+            </summary>
+            <value>The change given to the customer.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Payment.ForeignCurrencyAmount">
+            <summary>
+            Gets the foreign currency amount.
+            </summary>
+            <value>The foreign currency amount; or <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.None"/>
+            if the payment was carried out in system currency.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Payment.Name">
+            <summary>
+            Gets the name.
+            </summary>
+            <value>The name.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Payment.Description">
+            <summary>
+            Gets the description.
+            </summary>
+            <value>The description.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Payment.PaymentType">
+            <summary>
+            Gets the type of the payment.
+            </summary>
+            <value>The type of the payment.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.PaymentType">
+            <summary>
+            Defines the payment types.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.None">
+            <summary>
+            No specific payment type.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.Cash">
+            <summary>
+            Cash.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.Cheque">
+            <summary>
+            Cheque.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.CreditCard">
+            <summary>
+            Credit and Debit Card.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.ElectronicPurse">
+            <summary>
+            Electronic Purse.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.Invoice">
+            <summary>
+            Invoice.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.Voucher">
+            <summary>
+            Voucher.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.PaymentType.Other">
+            <summary>
+            Other.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.FiscalDeviceConfiguration">
+            <summary>
+            Represents the configuration for the fiscal device.
+            </summary>
+            <remarks>
+            Contains configuration parameters like device ID, device type, communication channel and 
+            currency, etc. This class is used as an argument in the <see cref="M:SkiData.FiscalDevices.IFiscalDevice.Install(SkiData.FiscalDevices.FiscalDeviceConfiguration)"/> 
+            method.
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.FiscalDeviceConfiguration.#ctor(System.String,System.String,SkiData.FiscalDevices.DeviceType,System.String,System.String,System.String,System.String,SkiData.FiscalDevices.Contact)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.FiscalDeviceConfiguration"/> class.
+            </summary>
+            <param name="deviceName">Name of the device.</param>
+            <param name="deviceId">The device id.</param>
+            <param name="deviceType">The device type.</param>
+            <param name="locationName">Name of the location.</param>
+            <param name="locationId">The location id.</param>
+            <param name="communicationChannel">The communication channel.</param>
+            <param name="currency">The currency.</param>
+            <param name="contractor">The contractor.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.FiscalDeviceConfiguration.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.DeviceName">
+            <summary>
+            Gets the name of the SKIDATA device.
+            </summary>
+            <value>The name of the device.</value>
+            <remarks>
+            The device name for a device of type 'cash register' may be e.g. 'Cash Register at Main Entry'.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.DeviceId">
+            <summary>
+            Gets the device identifier of the SKIDATA device.
+            </summary>
+            <value>The device ID.</value>
+            <remarks>The device ID is unique within the SKIDATA system.</remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.DeviceType">
+            <summary>
+            Gets the type of SKIDATA device.
+            </summary>
+            <value>The type of the SKIDATA device.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.LocationId">
+            <summary>
+            Gets the location ID of the SKIDATA device.
+            </summary>
+            <value>The location ID.</value>
+            <remarks>
+            The location ID where the SKIDATA device is located, e.g. in a Parking System
+            this could be the car park number.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.LocationName">
+            <summary>
+            Gets the name of the location of the SKIDATA device.
+            </summary>
+            <value>The name of the location.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.CommunicationChannel">
+            <summary>
+            Gets the communication channel.
+            </summary>
+            <value>The communication channel.</value>
+            <remarks>Supported communication channels are:
+            <list type="bullet">
+            		<item><description>
+            Serial communication: Starting with "COM", e.g. "COM1"
+            </description></item>
+            		<item><description>
+            Ethernet communication: TCP address and port number separated by ':' "172.16.10.132:5800"
+            </description></item>
+            	</list>
+            The supported communication channels might vary due to the SKIDATA application involved,
+            please check the possibilities with your local SKIDATA partner.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.Currency">
+            <summary>
+            Gets the system currency code that should be used by the fiscal device.
+            </summary>
+            <value>The system currency.</value>
+            <remarks>This alphabetical currency code refers to EN 24217/ISO 4217.
+            The system currency determines the currency used throughout the
+            SKIDATA application. All amounts are meant to be in this currency unless
+            explicitly stated otherwise.
+            </remarks>
+            <example>Euro as system currency:
+            The code for Euro defined in EN 24217/ISO 4217 is "EUR".
+            U.S. Dollars as system currecy:
+            The code for U.S. Dollars defined in EN 24217/ISO 4217 is "USD".
+            </example>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceConfiguration.Contractor">
+            <summary>
+            Gets the contractor.
+            </summary>
+            <value>The contractor.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.DeviceType">
+            <summary>
+            Defines the SKIDATA device types. 
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.DeviceType.PayStation">
+            <summary>
+            Pay station or cash register.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.DeviceType.AutomaticPaymentMachine">
+            <summary>
+            Automatic payment machine or pay later station.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.DeviceType.Checkpoint">
+            <summary>
+            A checkpoint used for entries, exits, transfers but not for payments.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.DeviceType.PaymentCheckpoint">
+            <summary>
+            A checkpoint explicitly used for payments.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.Discount">
+            <summary>
+            Represents a discount or an addition for a transaction or an item.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Discount.#ctor(System.Decimal,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.Discount"/> class.
+            </summary>
+            <param name="amount">The amount.</param>
+            <param name="description">The description.</param>
+            <remarks>
+            A positive amount represents a discount, whereas a negative amount represents an addition.
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Discount.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Discount.op_Equality(SkiData.FiscalDevices.Discount,SkiData.FiscalDevices.Discount)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.Discount"/> objects.
+            The result specifies whether the values of the <see cref="P:SkiData.FiscalDevices.Discount.Amount"/> and
+            <see cref="P:SkiData.FiscalDevices.Discount.Description"/> properties of the two <see cref="T:SkiData.FiscalDevices.Discount"/>
+            objects are equal.
+            </summary>
+            <param name="discount1">A <see cref="T:SkiData.FiscalDevices.Discount"/> object to compare.</param>
+            <param name="discount2">A <see cref="T:SkiData.FiscalDevices.Discount"/> object to compare.</param>
+            <returns>
+            <see langword="true"/> if the <see cref="P:SkiData.FiscalDevices.Discount.Amount"/> and <see cref="P:SkiData.FiscalDevices.Discount.Description"/> values of the
+            objects to compare are equal; otherwise, <see langword="false"/>.
+            </returns>
+            <example>
+            A sample usage of the equality operator may look like:
+            <code source="..\Source\CodeSamples.cs" region="DiscountEquality"/>
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Discount.op_Inequality(SkiData.FiscalDevices.Discount,SkiData.FiscalDevices.Discount)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.Discount"/> objects.
+            The result specifies whether the values of the <see cref="P:SkiData.FiscalDevices.Discount.Amount"/> or
+            <see cref="P:SkiData.FiscalDevices.Discount.Description"/> properties of the two <see cref="T:SkiData.FiscalDevices.Discount"/>
+            objects are not equal.
+            </summary>
+            <param name="discount1">The discount1.</param>
+            <param name="discount2">The discount2.</param>
+            <returns>
+            	<see langword="true"/> if the <see cref="P:SkiData.FiscalDevices.Discount.Amount"/> or <see cref="P:SkiData.FiscalDevices.Discount.Description"/> values of the
+            objects to compare are not equal; otherwise, <see langword="false"/>.
+            </returns>
+            <example>See the code sample for <see cref="M:SkiData.FiscalDevices.Discount.op_Equality(SkiData.FiscalDevices.Discount,SkiData.FiscalDevices.Discount)"/>.</example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Discount.Equals(System.Object)">
+            <summary>
+            Determines whether the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.Discount"/>.
+            </summary>
+            <param name="obj">The <see cref="T:System.Object"/> to compare with the current <see cref="T:SkiData.FiscalDevices.Discount"/>.</param>
+            <returns>
+            true if the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.Discount"/>; otherwise, false.
+            </returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Discount.GetHashCode">
+            <summary>
+            Returns a hash code for the current <see cref="T:SkiData.FiscalDevices.Discount"/>.
+            </summary>
+            <returns>
+            An integer value that specifies a hash value for the current <see cref="T:SkiData.FiscalDevices.Discount"/>.
+            </returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Discount.None">
+            <summary>
+            Represents a <see cref="T:SkiData.FiscalDevices.Discount"/> with no value.
+            </summary>
+            <value>The discount with no value.</value>
+            <example>See the code sample for <see cref="M:SkiData.FiscalDevices.Discount.op_Equality(SkiData.FiscalDevices.Discount,SkiData.FiscalDevices.Discount)"/>.</example>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Discount.Amount">
+            <summary>
+            Gets the amount.
+            </summary>
+            <remarks>
+            A positive amount represents a discount whereas a negative amount represents an addition.
+            </remarks>
+            <value>The amount.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Discount.Description">
+            <summary>
+            Gets the description.
+            </summary>
+            <value>The description.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ICash">
+            <summary>
+            Provides an interface to record monetary movements in fiscal devices.
+            </summary>
+            <remarks>
+            The ICash interface is used as an extension to the standard <see cref="T:SkiData.FiscalDevices.IFiscalDevice"/> interface.
+            <para>
+            The implementation of this interface is only necessary if national regulations require
+            the recording of <see cref="M:SkiData.FiscalDevices.ICash.CashIn(SkiData.FiscalDevices.Cash)"/> and <see cref="M:SkiData.FiscalDevices.ICash.CashOut(SkiData.FiscalDevices.Cash)"/> transactions in the
+            fiscal device. If this is not required, this interface can be omitted. 
+            </para>
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ICash.CashIn(SkiData.FiscalDevices.Cash)">
+            <summary>
+            Transfers cash to a SKIDATA device.
+            </summary>
+            <param name="cash">The cash.</param>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the cash in was successfully processed.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ICash.CashOut(SkiData.FiscalDevices.Cash)">
+            <summary>
+            Withdraws cash from a SKIDATA device.
+            </summary>
+            <param name="cash">The cash.</param>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the cash out was successfully processed.</returns>
+        </member>
+        <member name="T:SkiData.FiscalDevices.SkiDataErrorCode">
+            <summary>
+            Defines the various error states of the fiscal device, that the SKIDATA application knows to handle.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.Ok">
+            <summary>
+            No error.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.PaperLowWarning">
+            <summary>
+            Paper low.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.BatteryLowWarning">
+            <summary>
+            Battery low.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.OtherWarning">
+            <summary>
+            Any other warning while the fiscal device is still functioning.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.OutOfPaper">
+            <summary>
+            Device out of paper.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.PaperJam">
+            <summary>
+            Paper jam.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.CommunicationError">
+            <summary>
+            Communication error with device.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.DeviceError">
+            <summary>
+            Device error.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.DeviceNotFound">
+            <summary>
+            Device not found.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.ConfigurationError">
+            <summary>
+            Configuration error.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.FailureAtMainSignatureDevice">
+            <summary>
+            Failure at main signature device.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.SignatureUnitNotAvailable">
+            <summary>
+            Signature unit not available.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.BackupSignatureUnitInUse">
+            <summary>
+            Warning: The backup signature unit is in use.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataErrorCode.SignatureServiceOutOfOrder">
+            <summary>
+            The signature service is out of order.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.SkiDataIrregularityCode">
+            <summary>
+            Defines the various irregularities of the fiscal device, that the SKIDATA application knows to handle.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataIrregularityCode.Ok">
+            <summary>
+            No error.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataIrregularityCode.FiscalDeviceWarning">
+            <summary>
+            Warning.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.SkiDataIrregularityCode.FiscalDeviceError">
+            <summary>
+            Error.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.StateInfo">
+            <summary>
+            Represents a state info from the fiscal device to the application.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.StateInfo.#ctor(System.Boolean,SkiData.FiscalDevices.SkiDataErrorCode,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.StateInfo"/> class.
+            </summary>
+            <param name="fiscalDeviceReady">if set to <see langword="true"/> the fiscal device is ready to accept transactions; otherwise <see langword="false"/>.</param>
+            <param name="errorCode">The SKIDATA error code.</param>
+            <param name="description">The description.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.StateInfo.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.StateInfo.FiscalDeviceReady">
+            <summary>
+            Gets a value indicating whether the fiscal device is ready to accept transactions.
+            </summary>
+            <value><see langword="true"/> if the fiscal device is ready; otherwise, <see langword="false"/>.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.StateInfo.Description">
+            <summary>
+            Gets the description.
+            </summary>
+            <value>The description.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.StateInfo.ErrorCode">
+            <summary>
+            Gets the fiscal device error state.
+            </summary>
+            <remarks>
+            If there is more than one error state present, only the highest should be reported.
+            </remarks>
+            <value>The SKIDATA error code.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.Cashier">
+            <summary>
+            Represents the cashier.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cashier.#ctor(System.String,System.String,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.Cashier"/> class.
+            </summary>
+            <param name="name">The name.</param>
+            <param name="id">The cashier identifier.</param>
+            <param name="shiftId">The shift identifier.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cashier.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cashier.op_Equality(SkiData.FiscalDevices.Cashier,SkiData.FiscalDevices.Cashier)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.Cashier"/> objects.
+            The result specifies whether the property values of the two <see cref="T:SkiData.FiscalDevices.Cashier"/>
+            objects are equal.
+            </summary>
+            <param name="cashier1">A <see cref="T:SkiData.FiscalDevices.Cashier"/> object to compare.</param>
+            <param name="cashier2">A <see cref="T:SkiData.FiscalDevices.Cashier"/> object to compare.</param>
+            <returns>
+            <see langword="true"/> if the property values of the
+            objects to compare are equal; otherwise, <see langword="false"/>.
+            </returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cashier.op_Inequality(SkiData.FiscalDevices.Cashier,SkiData.FiscalDevices.Cashier)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.Cashier"/> objects.
+            The result specifies whether the property values of the two <see cref="T:SkiData.FiscalDevices.Cashier"/>
+            objects are not equal.
+            </summary>
+            <param name="cashier1">A <see cref="T:SkiData.FiscalDevices.Cashier"/> object to compare.</param>
+            <param name="cashier2">A <see cref="T:SkiData.FiscalDevices.Cashier"/> object to compare.</param>
+            <returns>
+            <see langword="true"/> if the property values of the
+            objects to compare are not equal; otherwise, <see langword="false"/>.
+            </returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cashier.Equals(System.Object)">
+            <summary>
+            Determines whether the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.Cashier"/>.
+            </summary>
+            <param name="obj">The <see cref="T:System.Object"/> to compare with the current <see cref="T:SkiData.FiscalDevices.Cashier"/>.</param>
+            <returns>
+            true if the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.Cashier"/>; otherwise, false.
+            </returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cashier.GetHashCode">
+            <summary>
+            Returns a hash code for the current <see cref="T:SkiData.FiscalDevices.Cashier"/>.
+            </summary>
+            <returns>
+            An integer value that specifies a hash value for the current <see cref="T:SkiData.FiscalDevices.Cashier"/>.
+            </returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Cashier.Name">
+            <summary>
+            Gets the name.
+            </summary>
+            <value>The name.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Cashier.Id">
+            <summary>
+            Gets the cashier identifier.
+            </summary>
+            <value>The cashier identifier.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Cashier.ShiftId">
+            <summary>
+            Gets the shift identifier.
+            </summary>
+            <value>The shift identifier.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.IFiscalDevice">
+            <summary>
+            The IFiscalDevice interface provides an interface to connect
+            fiscal devices to SKIDATA applications.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.Install(SkiData.FiscalDevices.FiscalDeviceConfiguration)">
+            <summary>
+            Installs the fiscal device.
+            </summary>
+            <remarks>
+            The <see cref="M:SkiData.FiscalDevices.IFiscalDevice.Install(SkiData.FiscalDevices.FiscalDeviceConfiguration)"/> method is the first method called from the SKIDATA application
+            after a fiscal device instance has been created. It starts the initialization of the fiscal device.
+            Depending on the result, this method will be called at least once.
+            A return value of <see langword="true"/> signals that the fiscal device was detected,
+            connected and initialized properly.
+            </remarks>
+            <param name="configuration">A <see cref="T:SkiData.FiscalDevices.FiscalDeviceConfiguration"/>
+            instance holding the configuration data.</param>
+            <returns>
+            An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the fiscal device was detected, connected and initialized successfully.
+            </returns>
+            <example>
+            Usage of <see cref="M:SkiData.FiscalDevices.IFiscalDevice.Install(SkiData.FiscalDevices.FiscalDeviceConfiguration)"/> from the application view:
+            <code source="..\Source\CodeSamples.cs" region="InstallExtern"/>
+            A sample implementation of <see cref="M:SkiData.FiscalDevices.IFiscalDevice.Install(SkiData.FiscalDevices.FiscalDeviceConfiguration)"/>
+            for the fiscal device for may look like:
+            <code source="..\Source\CodeSamples.cs" region="InstallIntern"/>
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.SetDisplayLanguage(System.Globalization.CultureInfo)">
+            <summary>
+            Sets the display language.
+            </summary>
+            <param name="cultureInfo">the actual culture info <seealso cref="T:System.Globalization.CultureInfo"/></param>
+            <remarks>
+            <para>
+            This method will be called every time the language displayed by the SKIDATA application changes.
+            The fiscal device may use the passed parameter to change its display and/or receipt language
+            accordingly, or it may ignore this method call completely.
+            </para>
+            <para>
+            This method will not be called during a transaction in progress.
+            </para>
+            </remarks>
+            <example>
+            A sample implementation of <see cref="M:SkiData.FiscalDevices.IFiscalDevice.SetDisplayLanguage(System.Globalization.CultureInfo)"/> for the fiscal device 
+            may look like:
+            <code source="..\Source\CodeSamples.cs" region="SetDisplayLanguage"/>
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.Notify(System.Int32)">
+            <summary>
+            Notifies the fiscal device implementation about special states of the SKIDATA application.
+            </summary>
+            <remarks>
+            A call to this method may occur anytime.
+            This is an exception to the single-threaded design of the interfaces.
+            The fiscal device implementation must return immediately from this call.
+            <para>List of defined notifications:</para>
+            <table class="members" id="memberList">
+            <tr><th>Identifier</th><th>Description</th></tr>
+            <tr><td>1</td><td>End service dialog (Automatic Payment Machine only); see <see cref="M:SkiData.FiscalDevices.IFiscalDevice.StartServiceDialog(System.IntPtr,SkiData.FiscalDevices.ServiceLevel)"/> for further information</td></tr>
+            <tr><td>2</td><td>Signal alarm (Automatic Payment Machine only)</td></tr>
+            <tr><td>3</td><td>Clear alarm (Automatic Payment Machine only)</td></tr>
+            <tr><td>4</td><td>Clear customer display (Manual Pay Station only)</td></tr>
+            </table>
+            The fiscal device implementation should ignore calls with notification identifiers not supported by the fiscal device.
+            </remarks>
+            <param name="notificationId">The identifier of the notification.</param>
+            <example>
+            A sample implementation for the fiscal device may look like:
+            <code source="..\Source\CodeSamples.cs" region="Notify"/>
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.OpenTransaction(SkiData.FiscalDevices.TransactionData)">
+            <summary>
+            Opens a new transaction.
+            </summary>
+            <param name="transactionData">A <see cref="T:SkiData.FiscalDevices.TransactionData"/> instance holding the transaction data.</param>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the transaction was successfully opened.</returns>
+            <remarks>
+            Usually a particular transaction will be only opened once: when it is finally paid. But in the case that a
+            credit entry has to be given for a transaction (e.g. due to lack of change on an Automatic Payment Machine),
+            it may be opened more than once.
+            </remarks>
+            <example>
+            A sample implementation for the fiscal device may look like:
+            <code source="..\Source\CodeSamples.cs" region="ContactEquality"/>
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.CloseTransaction">
+            <summary>
+            Closes the current transaction.
+            </summary>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the transaction was successfully closed.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.AddItem(SkiData.FiscalDevices.Item)">
+            <summary>
+            Adds an item to the transaction.
+            </summary>
+            <example>
+            A sample implementation for the fiscal device may look like:
+            <code source="..\Source\CodeSamples.cs" region="AddItem"/>
+            </example>
+            <param name="item">An <see cref="T:SkiData.FiscalDevices.Item"/> instance holding the item.</param>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the item was successfully added.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.AddPayment(SkiData.FiscalDevices.Payment)">
+            <summary>
+            Adds a payment to the transaction.
+            </summary>
+            <param name="payment">A <see cref="T:SkiData.FiscalDevices.Payment"/> instance holding the payment.</param>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the payment was successfully added.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.AddDiscount(SkiData.FiscalDevices.Discount)">
+            <summary>
+            Adds a discount or an addition to the transaction.
+            </summary>
+            <param name="discount">The discount or addition.</param>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the discount was successfully added.</returns>
+            <remarks>The application may call this method 0...n times within a transaction.</remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.VoidTransaction">
+            <summary>
+            Voids the last transaction.
+            </summary>
+            <remarks>
+            Might only be called if the <see cref="P:SkiData.FiscalDevices.FiscalDeviceCapabilities.AllowsVoid"/> flag is <see langword="true"/>.
+            </remarks>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the transaction was successfully voided.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.EndOfDay">
+            <summary>
+            Initiates the end of day routine.
+            </summary>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the end of day was successfully processed.</returns>
+            <remarks>
+            	<para>
+            The <see cref="M:SkiData.FiscalDevices.IFiscalDevice.EndOfDay"/> method is called every time the application processes the end of day procedures.
+            It may be used by the fiscal device implementation to synchronize the SKIDATA end of day with
+            the fiscal device end of day.
+            </para>
+            	<para>
+            This method call may be safely ignored by the fiscal device implementation.
+            </para>
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice.StartServiceDialog(System.IntPtr,SkiData.FiscalDevices.ServiceLevel)">
+            <summary>
+            Starts a service dialog.
+            </summary>
+            <remarks>
+            This method may be called by the operator from the SKIDATA application menu.
+            Upon invocation of this method the fiscal device implementation may show
+            a service dialog to the operator. With this service dialog it is possible to provide
+            the operator with any additional functions that are not available through this interface,
+            but which might be required to operate the fiscal device.
+            <para>
+            If there are no such functions, the fiscal device implementation can safely ignore this call.
+            </para>
+            <para>
+            The fiscal device shall create the dislog as a modal dialog using the submitted window handle.
+            The fiscal device shall use <see cref="T:System.Windows.Forms.SystemInformation"/> and
+            <see cref="T:System.Windows.Forms.Screen"/> to get the display properties prior to creation
+            of the dialog, because it must not make any assumption about the monitor size.
+            </para>
+            <para>
+            The fiscal device may display different service dialogs depending on the submitted service level.
+            </para>
+            <para>
+            If the fiscal device implementation receives an "End service dialog" notification trough <see cref="M:SkiData.FiscalDevices.IFiscalDevice.Notify(System.Int32)"/>
+            while the service dialog is displayed, the service dialog should be closed immediately. 
+            </para>
+            </remarks>
+            <param name="windowHandle">The handle for the main window of the SKIDATA application.</param>
+            <param name="serviceLevel">The SKIDATA service level.</param>
+        </member>
+        <member name="P:SkiData.FiscalDevices.IFiscalDevice.Name">
+            <summary>
+            Gets the name of the fiscal device.
+            </summary>
+            <value>The name.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.IFiscalDevice.ShortName">
+            <summary>
+            Gets the abbreviated name of the fiscal device.
+            </summary>
+            <value>The short name.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.IFiscalDevice.Capabilities">
+            <summary>
+            Gets the <see cref="T:SkiData.FiscalDevices.FiscalDeviceCapabilities"/> of the fiscal device.
+            </summary>
+            <value>The capabilities.</value>
+            <remarks>
+            The capabilities should only be changed during the installation process of the fiscal device.
+            The installation is finished when <see cref="M:SkiData.FiscalDevices.IFiscalDevice.Install(SkiData.FiscalDevices.FiscalDeviceConfiguration)"/> returns a positive result.
+            Changes of the fiscal device capabilities afterwards are not permitted and may be not recognized
+            by the application.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.IFiscalDevice.DeviceState">
+            <summary>
+            Gets the current state from the fiscal device.
+            </summary>
+            <value>The state of the device.</value>
+            <seealso cref="E:SkiData.FiscalDevices.IFiscalDevice.DeviceStateChanged"/>
+        </member>
+        <member name="E:SkiData.FiscalDevices.IFiscalDevice.ErrorOccurred">
+            <summary>
+            Raised by the fiscal device implementation anytime to notify the SKIDATA application about any static error condition.
+            </summary>
+            <remarks>
+            <para>
+            The <see cref="E:SkiData.FiscalDevices.IFiscalDevice.ErrorOccurred"/> event occurs at any time when the fiscal device implementation 
+            would like to notify the SKIDATA application about any static errors or warnings should they occur. 
+            All errors signaled to the application through this event may be shown on the operator display 
+            and/or customer display. These errors have to be cleared by the fiscal device implementation with 
+            <see cref="E:SkiData.FiscalDevices.IFiscalDevice.ErrorCleared"/>. 
+            </para>
+            <para>
+            The detailed error data is passed with an instance of <see cref="T:SkiData.FiscalDevices.ErrorOccurredEventArgs"/>.
+            </para>
+            <para>
+            There is no need to call this function if there is no error condition. 
+            The fiscal device is assumed to be error-free at startup. Irregularities are signaled through 
+            <see cref="E:SkiData.FiscalDevices.IFiscalDevice.IrregularityDetected"/>. The handling of this event (displaying,
+            journalizing, etc.) depends on the SKIDATA application.
+            </para>
+            </remarks>
+            <example>
+            Creation of error occurred event arguments and raising the event from the fiscal device:
+            <code source="..\Source\CodeSamples.cs" region="ErrorOccurred"/>
+            </example>
+            <seealso cref="E:SkiData.FiscalDevices.IFiscalDevice.ErrorCleared"/>
+        </member>
+        <member name="E:SkiData.FiscalDevices.IFiscalDevice.ErrorCleared">
+            <summary>
+            Raised by the fiscal device implementation anytime to notify the SKIDATA application about the end of any static error condition.
+            </summary>
+            <remarks>
+            <para>
+            The <see cref="E:SkiData.FiscalDevices.IFiscalDevice.ErrorCleared"/> event occurs when the error condition of the fiscal device
+            implementation ends.
+            </para>
+            <para>
+            The detailed error data is passed with an instance of <see cref="T:SkiData.FiscalDevices.ErrorClearedEventArgs"/>.
+            </para>
+            <para>
+            On a shut-down of the SKIDATA application, the list of error states will be cleared automatically.
+            </para>
+            </remarks>
+            <example>
+            Creation of error cleared event arguments and raising the event from the fiscal device:
+            <code source="..\Source\CodeSamples.cs" region="ErrorCleared"/>
+            </example>
+            <seealso cref="E:SkiData.FiscalDevices.IFiscalDevice.ErrorOccurred"/>
+        </member>
+        <member name="E:SkiData.FiscalDevices.IFiscalDevice.IrregularityDetected">
+            <summary>
+            Raised by the fiscal device implementation anytime to notify the SKIDATA application when any irregularities occur.
+            </summary>
+            <remarks>
+            <para>
+            The <see cref="E:SkiData.FiscalDevices.IFiscalDevice.IrregularityDetected"/> event occurs at any time when the fiscal device implementation 
+            would like to notify the SKIDATA application about any irregularities. All irregularities signaled to 
+            the application through this event may be shown on the operator display and/or customer display. 
+            These irregularities need not to be cleared by the fiscal device implementation. 
+            </para>
+            <para>
+            The detailed error data is passed with an instance of <see cref="T:SkiData.FiscalDevices.IrregularityDetectedEventArgs"/>.
+            This data is stored in the database for reporting purposes.
+            </para>
+            <para>
+            When an irregularity is received the application assumes that the fiscal device is still ready to
+            accept transactions. Static errors have to be signaled with <see cref="E:SkiData.FiscalDevices.IFiscalDevice.ErrorOccurred"/>.
+            </para>
+            </remarks>
+            <example>
+            Creation of irregularity occurred event arguments and raising the irregularity occurred event
+            from the fiscal device implementation:
+            <code source="..\Source\CodeSamples.cs" region="IrregularityDetected"/>
+            </example>
+            <seealso cref="E:SkiData.FiscalDevices.IFiscalDevice.ErrorOccurred"/>
+        </member>
+        <member name="E:SkiData.FiscalDevices.IFiscalDevice.DeviceStateChanged">
+            <summary>
+            Raised by the fiscal device implementation anytime to notify the SKIDATA application about a state change of the fiscal device.
+            </summary>
+            <remarks>
+            <para>
+            The actual state of the fiscal device can be determined with <see cref="P:SkiData.FiscalDevices.IFiscalDevice.DeviceState"/>.
+            </para>
+            <para>
+            The handling of this event by the SKIDATA application is optional.
+            </para>
+            </remarks>
+            <seealso cref="P:SkiData.FiscalDevices.IFiscalDevice.DeviceState"/>
+        </member>
+        <member name="E:SkiData.FiscalDevices.IFiscalDevice.Journalize">
+            <summary>
+            Raised by the fiscal device implementation anytime in order to use the SKIDATA journalize capabilities.
+            </summary>
+            <remarks>
+            The SKIDATA journal mechanism provides the possibility to use an electronic journal. 
+            <para>
+            The journal data are stored at the SKIDATA system and can be displayed or printed. 
+            The detailed journal data to be stored are passed with an instance of <see cref="T:SkiData.FiscalDevices.JournalizeEventArgs"/>.
+            </para>
+            <para>
+            See <see cref="P:SkiData.FiscalDevices.JournalizeEventArgs.Message"/> for message formatting requirements.
+            </para>
+            </remarks>
+            <example>
+            Creation of a journalize entry and raising the journalize event from the fiscal device implementation:
+            <code source="..\Source\CodeSamples.cs" region="Journalize"/>
+            </example>
+        </member>
+        <member name="E:SkiData.FiscalDevices.IFiscalDevice.Trace">
+            <summary>
+            Raised by the fiscal device implementation anytime to use the SKIDATA trace capabilities. 
+            </summary>
+            <remarks>
+            The SKIDATA trace mechanism provides the possibility to generate trace messages that 
+            are available to a SKIDATA technician or software developer. 
+            <para>
+            The traces are stored on the system and can be viewed in real time using the SKIDATA trace application. 
+            </para>
+            <para>
+            The detailed trace data are passed with an instance of <see cref="T:SkiData.FiscalDevices.TraceEventArgs"/>.
+            </para>
+            </remarks>
+            <example>
+            Creation of a trace entry and raising the trace event from the fiscal device implementation:
+            <code source="..\Source\CodeSamples.cs" region="Trace"/>
+            </example>
+        </member>
+        <member name="T:SkiData.FiscalDevices.IFiscalDevice2">
+            <summary>
+            <font color="red">This interface is new in FDI version 3.1.</font>
+            <para>
+            The IFiscalDevice2 interface provides an interface to connect
+            fiscal devices to SKIDATA applications. It contains extended
+            classes and properties to allow the usage of fiscal devices
+            without printing capabilities.
+            </para>
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IFiscalDevice2.CloseTransaction">
+            <summary>
+            <font color="red">This method is new in FDI version 3.1 and hides the inherited member <see cref="M:SkiData.FiscalDevices.IFiscalDevice.CloseTransaction"/>.</font>
+            <para>
+            Closes the current transaction.
+            </para>
+            </summary>
+            <example>
+            A sample implementation for the fiscal device may look like:
+            <code source="..\Source\CodeSamples.cs" region="CloseTransaction"/>
+            </example>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.TransactionResult"/> indicating whether the transaction was successfully closed.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.IFiscalDevice2.DeviceId">
+            <summary>
+            <font color="red">This property is new in FDI version 3.1.</font>
+            <para>
+            Gets the ID of the fiscal device.
+            </para>
+            </summary>
+            <value>The device ID.</value>
+            <remarks>
+            Can be used by the application to print the fiscal device ID on the receipts.
+            If the device ID is unused the fiscal device should return an empty string.
+            </remarks>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ServiceLevel">
+            <summary>
+            Defines the various service levels of the SKIDATA system.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ServiceLevel.None">
+            <summary>
+            No service level.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ServiceLevel.Cashier">
+            <summary>
+            Cashier service level.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ServiceLevel.Administrator">
+            <summary>
+            Administrator service level.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ServiceLevel.Technician">
+            <summary>
+            SKIDATA technician service level.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.Contact">
+            <summary>
+            Represents a contact.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Contact.#ctor(System.String,System.String,System.String,System.String,System.String,System.String,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.Contact"/> class.
+            </summary>
+            <param name="name">The name.</param>
+            <param name="addressLine1">The 1st address line.</param>
+            <param name="addressLine2">The 2nd address line.</param>
+            <param name="city">The city.</param>
+            <param name="zipCode">The zip code.</param>
+            <param name="country">The country.</param>
+            <param name="taxRegistrationNumber">The tax registration number.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Contact.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Contact.op_Equality(SkiData.FiscalDevices.Contact,SkiData.FiscalDevices.Contact)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.Contact"/> objects.
+            The result specifies whether the properties of the two <see cref="T:SkiData.FiscalDevices.Contact"/>
+            objects are equal.
+            </summary>
+            <param name="contact1">A <see cref="T:SkiData.FiscalDevices.Contact"/> object to compare.</param>
+            <param name="contact2">A <see cref="T:SkiData.FiscalDevices.Contact"/> object to compare.</param>
+            <returns>
+            <see langword="true"/> if the properties of the
+            objects to compare are equal; otherwise, <see langword="false"/>.
+            </returns>
+            <example>
+            A sample usage of the equality operator may look like:
+            <code source="..\Source\CodeSamples.cs" region="ContactEquality"/>
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Contact.op_Inequality(SkiData.FiscalDevices.Contact,SkiData.FiscalDevices.Contact)">
+            <summary>
+            Compares two <see cref="T:SkiData.FiscalDevices.Contact"/> objects.
+            The result specifies whether the properties of the two <see cref="T:SkiData.FiscalDevices.Contact"/>
+            objects are not equal.
+            </summary>
+            <param name="contact1">A <see cref="T:SkiData.FiscalDevices.Contact"/> object to compare.</param>
+            <param name="contact2">A <see cref="T:SkiData.FiscalDevices.Contact"/> object to compare.</param>
+            <returns>
+            <see langword="true"/> if the properties of the
+            objects to compare are not equal; otherwise, <see langword="false"/>.
+            </returns>
+            <example>See the code sample for <see cref="M:SkiData.FiscalDevices.Contact.op_Equality(SkiData.FiscalDevices.Contact,SkiData.FiscalDevices.Contact)"/>.</example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Contact.Equals(System.Object)">
+            <summary>
+            Determines whether the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.Contact"/>.
+            </summary>
+            <param name="obj">The <see cref="T:System.Object"/> to compare with the current <see cref="T:SkiData.FiscalDevices.Contact"/>.</param>
+            <returns>
+            true if the specified <see cref="T:System.Object"/> is equal to the current <see cref="T:SkiData.FiscalDevices.Contact"/>; otherwise, false.
+            </returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Contact.GetHashCode">
+            <summary>
+            Returns a hash code for the current <see cref="T:SkiData.FiscalDevices.Contact"/>.
+            </summary>
+            <returns>
+            An integer value that specifies a hash value for the current <see cref="T:SkiData.FiscalDevices.Contact"/>.
+            </returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.None">
+            <summary>
+            Represents a non-existing <see cref="T:SkiData.FiscalDevices.Contact"/>.
+            </summary>
+            <value>The non-existing <see cref="T:SkiData.FiscalDevices.Contact"/>.</value>
+            <example>See the code sample for <see cref="M:SkiData.FiscalDevices.Contact.op_Equality(SkiData.FiscalDevices.Contact,SkiData.FiscalDevices.Contact)"/>.</example>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.Name">
+            <summary>
+            Gets the name.
+            </summary>
+            <value>The name.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.AddressLine1">
+            <summary>
+            Gets the first address line.
+            </summary>
+            <value>The first address line.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.AddressLine2">
+            <summary>
+            Gets the second address line.
+            </summary>
+            <value>The second address line.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.City">
+            <summary>
+            Gets the city.
+            </summary>
+            <value>The city.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.ZipCode">
+            <summary>
+            Gets the zip code.
+            </summary>
+            <value>The zip code.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.Country">
+            <summary>
+            Gets the country.
+            </summary>
+            <value>The country.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Contact.TaxRegistrationNumber">
+            <summary>
+            Gets the tax registration number.
+            </summary>
+            <value>The tax registration number.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.FiscalTransactionType">
+            <summary>
+            Defines the possible types of fiscal transactions.
+            </summary>
+            <remarks>
+            Allows the distinction between fiscal and non-fiscal transactions.
+            </remarks>
+        </member>
+        <member name="F:SkiData.FiscalDevices.FiscalTransactionType.Standard">
+            <summary>
+            A standard fiscal transaction.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.FiscalTransactionType.Training">
+            <summary>
+            A training transaction.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.FiscalTransactionType.DeliveryNote">
+            <summary>
+            A delivery note.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.FiscalTransactionType.Test">
+            <summary>
+            A test transaction.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.FiscalTransactionType.PrePaid">
+            <summary>
+            A pre-paid transaction.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.FiscalTransactionType.Other">
+            <summary>
+            Other non-fiscal transactions.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.TransactionData">
+            <summary>
+            Represents a transaction.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TransactionData.#ctor(System.DateTime,System.String,SkiData.FiscalDevices.Contact,System.Boolean,System.String)">
+            <summary>
+            	<font color="red">This constructor is new in FDI version 3.0.</font>
+            	<para>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.TransactionData"/> class.
+            </para>
+            </summary>
+            <param name="timestamp">The timestamp.</param>
+            <param name="invoiceNumber">The invoice number.</param>
+            <param name="customer">The customer.</param>
+            <param name="isDuplicate">If set to <see langword="true"/> the transaction is a duplicate.</param>
+            <param name="referenceId">The SKIDATA reference id.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TransactionData.#ctor(System.DateTime,System.String,SkiData.FiscalDevices.Contact,System.Boolean,System.String,SkiData.FiscalDevices.FiscalTransactionType)">
+            <summary>
+            <font color="red">This constructor is new in FDI version 4.0.</font>
+            <para>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.TransactionData"/> class.
+            </para>
+            </summary>
+            <param name="timestamp">The timestamp.</param>
+            <param name="invoiceNumber">The invoice number.</param>
+            <param name="customer">The customer.</param>
+            <param name="isDuplicate">If set to <see langword="true"/> the transaction is a duplicate.</param>
+            <param name="referenceId">The SKIDATA reference id.</param>
+            <param name="fiscalTransactionType">The type of the fiscal transaction.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TransactionData.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionData.ReferenceId">
+            <summary>
+            <font color="red">This property is new in FDI version 3.0.</font>
+            <para>
+            Gets the SKIDATA reference id.
+            </para>
+            </summary>
+            <value>The SKIDATA reference id.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionData.IsDuplicate">
+            <summary>
+            Gets or sets a value indicating whether this instance is a duplicate.
+            </summary>
+            <value>
+            	<see langword="true"/> if this instance is a duplicate; otherwise, <see langword="false"/>.
+            </value>
+            <remarks>
+            Set to <see langword="true"/> if the customer requests a duplicate receipt from the cashier.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionData.FiscalTransactionType">
+            <summary>
+            <font color="red">This property is new in FDI version 4.0.</font>
+            <para>
+            Gets or sets the type of the fiscal transaction.
+            </para>
+            </summary>
+            <value>
+            The type of the fiscal transaction.
+            </value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionData.Timestamp">
+            <summary>
+            Gets the timestamp of the transaction.
+            </summary>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionData.InvoiceNumber">
+            <summary>
+            Gets the invoice number.
+            </summary>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionData.Customer">
+            <summary>
+            Gets the customer associated with the transaction.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.Item">
+            <summary>
+            Represents an item.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Item.#ctor(System.String,System.String,System.String,System.Decimal,System.String,System.Decimal,System.Decimal,System.String,SkiData.FiscalDevices.ItemType,SkiData.FiscalDevices.Discount)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.Item"/> class.
+            </summary>
+            <param name="id">The identifier.</param>
+            <param name="name">The name.</param>
+            <param name="description">The description.</param>
+            <param name="quantity">The quantity.</param>
+            <param name="quantityUnit">The quantity unit.</param>
+            <param name="unitPrice">The unit price.</param>
+            <param name="totalPrice">The total price.</param>
+            <param name="taxId">The tax id.</param>
+            <param name="itemType">ItemType of the item.</param>
+            <param name="discount">The discount.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Item.ToExtString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Item.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.Id">
+            <summary>
+            Gets the identifier of the item.
+            </summary>
+            <value>The identifier of the item.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.Name">
+            <summary>
+            Gets the name of the item.
+            </summary>
+            <value>The name of the item.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.Description">
+            <summary>
+            Gets the description.
+            </summary>
+            <value>The description.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.Quantity">
+            <summary>
+            Gets the quantity.
+            </summary>
+            <value>The quantity.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.QuantityUnit">
+            <summary>
+            Gets the quantity unit.
+            </summary>
+            <value>The quantity unit.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.UnitPrice">
+            <summary>
+            Gets the unit price.
+            </summary>
+            <value>The unit price.</value>
+            <remarks>
+            The <see cref="P:SkiData.FiscalDevices.Item.UnitPrice"/> reflects the price for a single item,
+            reduced/increased by any discounts/additions. Therefore:
+            <see cref="P:SkiData.FiscalDevices.Item.Quantity"/> times <see cref="P:SkiData.FiscalDevices.Item.UnitPrice"/> equals <see cref="P:SkiData.FiscalDevices.Item.TotalPrice"/>.
+            <para>
+            The <see cref="P:SkiData.FiscalDevices.Item.UnitPrice"/> may be negative if the item is to be deducted from the transaction total,
+            e.g. if the <see cref="P:SkiData.FiscalDevices.Item.ItemType"/> is "DepositReturn".
+            </para>
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.TotalPrice">
+            <summary>
+            Gets the total price of the order item.
+            </summary>
+            <value>The price of the order item</value>
+            <remarks>
+            The <see cref="P:SkiData.FiscalDevices.Item.TotalPrice"/> reflects the price for all items,
+            reduced/increased by any discounts/additions. Therefore:
+            <see cref="P:SkiData.FiscalDevices.Item.Quantity"/> times <see cref="P:SkiData.FiscalDevices.Item.UnitPrice"/> equals <see cref="P:SkiData.FiscalDevices.Item.TotalPrice"/>.
+            <para>
+            The <see cref="P:SkiData.FiscalDevices.Item.TotalPrice"/> may be negative if the item is to be deducted from the transaction total,
+            e.g. if the <see cref="P:SkiData.FiscalDevices.Item.ItemType"/> is "DepositReturn".
+            </para>
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.TaxId">
+            <summary>
+            Gets the tax identifier.
+            </summary>
+            <remarks>
+            The tax identifier represents a freely configurable field in the SKIDATA application. It
+            is the system operators responsibility to fill this field with a tax identifier recognized
+            by the fiscal device implementation. It is however recommended that the fiscal device
+            implementation uses short alphanumeric identifiers (i.e. "A", "B", etc.).
+            <para>
+            On items where the final tax identifier is yet unknown, e.g. vouchers which are valid to buy items
+            with different taxes, the tax identifier will be set to <see cref="F:System.String.Empty"/>.
+            </para>
+            </remarks>
+            <value>The tax identifier; or <see cref="F:System.String.Empty"/> if no tax is assigned.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.ItemType">
+            <summary>
+            Gets the type of the item.
+            </summary>
+            <value>The type of the item.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Item.Discount">
+            <summary>
+            Gets the discount.
+            </summary>
+            <remarks>
+            Note that this value is only for informational purposes, as the values represented by
+            <see cref="P:SkiData.FiscalDevices.Item.UnitPrice"/> and <see cref="P:SkiData.FiscalDevices.Item.TotalPrice"/> are already reduced/increased by
+            any discounts/additions.
+            </remarks>
+            <value>The discount.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ParkingItem">
+            <summary>
+            <font color="red">This class is new in FDI version 3.0.</font>
+            <para>
+            Represents a Parking Transaction Item.
+            </para>
+            </summary>
+            <example>
+            See <see cref="M:SkiData.FiscalDevices.IFiscalDevice.AddItem(SkiData.FiscalDevices.Item)"/> for a sample.
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ParkingItem.#ctor(System.String,System.String,System.String,System.Decimal,System.String,System.Decimal,System.Decimal,System.String,SkiData.FiscalDevices.ItemType,SkiData.FiscalDevices.Discount,System.String,System.String,System.String,System.String,System.DateTime,System.DateTime,System.String,SkiData.FiscalDevices.TicketType,System.String,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.ParkingItem"/> class.
+            </summary>
+            <param name="id">The identifier.</param>
+            <param name="name">The name.</param>
+            <param name="description">The description.</param>
+            <param name="quantity">The quantity.</param>
+            <param name="quantityUnit">The quantity unit.</param>
+            <param name="unitPrice">The unit price.</param>
+            <param name="totalPrice">The total price.</param>
+            <param name="taxId">The tax id.</param>
+            <param name="itemType">ItemType of the item.</param>
+            <param name="discount">The discount.</param>
+            <param name="entryAreaId">The entry area id.</param>
+            <param name="entryAreaName">Name of the entry area.</param>
+            <param name="entryDeviceId">The entry device id.</param>
+            <param name="entryDeviceName">Name of the entry device.</param>
+            <param name="entryTime">The entry time.</param>
+            <param name="paidUntil">The time until the parking transaction is paid.</param>
+            <param name="ticketId">The ticket id.</param>
+            <param name="ticketType">Type of the ticket.</param>
+            <param name="tariffId">The tariff id.</param>
+            <param name="tariffName">Name of the tariff.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ParkingItem.ToExtString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.EntryAreaId">
+            <summary>
+            Gets the entry area id.
+            </summary>
+            <value>The entry area id.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.EntryAreaName">
+            <summary>
+            Gets the name of the entry area.
+            </summary>
+            <value>The name of the entry area.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.EntryDeviceId">
+            <summary>
+            Gets the entry device id.
+            </summary>
+            <value>The entry device id.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.EntryDeviceName">
+            <summary>
+            Gets the name of the entry device.
+            </summary>
+            <value>The name of the entry device.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.EntryTime">
+            <summary>
+            Gets the entry time.
+            </summary>
+            <value>The entry time.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.PaidUntil">
+            <summary>
+            Gets the time until the parking transaction is paid.
+            </summary>
+            <value>The time until the parking transaction is paid.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.TicketId">
+            <summary>
+            Gets the ticket id.
+            </summary>
+            <value>The ticket id.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.TicketType">
+            <summary>
+            Gets the type of the ticket.
+            </summary>
+            <value>The type of the ticket.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.TariffId">
+            <summary>
+            Gets the tariff id.
+            </summary>
+            <value>The tariff id.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ParkingItem.TariffName">
+            <summary>
+            Gets the tariff name.
+            </summary>
+            <value>The tariff name.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.SkiItem">
+            <summary>
+            <font color="red">This class is new in FDI version 3.2.</font>
+            <para>
+            Represents a Ski Transaction Item.
+            </para>
+            </summary>
+            <example>
+            See <see cref="M:SkiData.FiscalDevices.IFiscalDevice.AddItem(SkiData.FiscalDevices.Item)"/> for a sample.
+            </example>
+        </member>
+        <member name="M:SkiData.FiscalDevices.SkiItem.#ctor(System.String,System.String,System.String,System.String,System.Decimal,System.Decimal,System.String,SkiData.FiscalDevices.ItemType,SkiData.FiscalDevices.Discount,System.String[])">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.SkiItem"/> class.
+            </summary>
+            <param name="id">The identifier.</param>
+            <param name="name">The name.</param>
+            <param name="description">The description.</param>
+            <param name="quantityUnit">The quantity unit.</param>
+            <param name="unitPrice">The unit price.</param>
+            <param name="totalPrice">The total price.</param>
+            <param name="taxId">The tax id.</param>
+            <param name="itemType">Type of the item.</param>
+            <param name="discount">The discount.</param>
+            <param name="dataCarrierIds">An array of data carrier ids. The number of elements also determines the <see cref="P:SkiData.FiscalDevices.Item.Quantity"/>.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.SkiItem.ToExtString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.SkiItem.DataCarrierIds">
+            <summary>
+            Gets the data carrier ids.
+            </summary>
+            <value>An array of data carrier ids.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ItemType">
+            <summary>
+            Defines the transaction types for the items.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.None">
+            <summary>
+            No specific type.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.Sale">
+            <summary>
+            Sale.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.Deposit">
+            <summary>
+            Deposit.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.DepositReturn">
+            <summary>
+            Deposit return.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.CreditEntry">
+            <summary>
+            A credit entry may be given due to inability to return cash.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.RedeemOfCredit">
+            <summary>
+            Redeem of credit entry (the opposite of <see cref="F:SkiData.FiscalDevices.ItemType.CreditEntry"/>).
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.RespiteGranted">
+            <summary>
+            Respite granted to the customer.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.RespitePaid">
+            <summary>
+            Respite amount paid by the customer (the opposite of <see cref="F:SkiData.FiscalDevices.ItemType.RespiteGranted"/>).
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ItemType.Other">
+            <summary>
+            Other.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.TicketType">
+            <summary>
+            <font color="red">This enumeration is new in FDI version 3.0.</font>
+            <para>
+            Specifies the various ticket types.
+            </para>
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.None">
+            <summary>
+            No ticket.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.SkiDataTicket">
+            <summary>
+            A SKIDATA bar code or magnetic stripe ticket.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.CreditCard">
+            <summary>
+            A credit card.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.ElectronicPurse">
+            <summary>
+            An electronic purse card.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.KeyCard">
+            <summary>
+            A SKIDATA KeyCard.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.LicensePlate">
+            <summary>
+            A license plate number.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.CustomerCard">
+            <summary>
+            A customer card.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.TicketType.EanCode">
+            <summary>
+            An EAN code.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.Cash">
+            <summary>
+            Represents an amount of cash as used in <see cref="M:SkiData.FiscalDevices.ICash.CashIn(SkiData.FiscalDevices.Cash)"/>
+            and <see cref="M:SkiData.FiscalDevices.ICash.CashOut(SkiData.FiscalDevices.Cash)"/> transactions.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cash.#ctor(System.Decimal,SkiData.FiscalDevices.MovementSource,System.String,SkiData.FiscalDevices.ForeignCurrencyAmount)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.Cash"/> class.
+            </summary>
+            <param name="amount">The amount.</param>
+            <param name="source">The movement source.</param>
+            <param name="description">The description.</param>
+            <param name="foreignCurrencyAmount">The foreign currency amount.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Cash.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Cash.Amount">
+            <summary>
+            Gets the amount.
+            </summary>
+            <remarks>
+            If the transaction was carried out in a foreign currency, this value
+            will represent the system currency equivalent of <see cref="P:SkiData.FiscalDevices.Cash.ForeignCurrencyAmount"/>.
+            </remarks>
+            <value>The amount in system currency.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Cash.Source">
+            <summary>
+            Gets the movement source.
+            </summary>
+            <value>The movement source.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Cash.ForeignCurrencyAmount">
+            <summary>
+            Gets the foreign currency amount.
+            </summary>
+            <value>The foreign currency amount; or <see cref="P:SkiData.FiscalDevices.ForeignCurrencyAmount.None"/>
+            if the transaction was carried out in system currency.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Cash.Description">
+            <summary>
+            Gets the description.
+            </summary>
+            <value>The description.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.MovementSource">
+            <summary>
+            Defines the possible sources of monetary movements.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.MovementSource.None">
+            <summary>
+            No source.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.MovementSource.CashDrawer">
+            <summary>
+            Cash drawer.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.MovementSource.DifferenceAdjustment">
+            <summary>
+            Difference adjustment.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.MovementSource.Hoppers">
+            <summary>
+            Coin hoppers.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.MovementSource.Dispenser">
+            <summary>
+            Banknote dispenser.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.MovementSource.CashBoxes">
+            <summary>
+            Cash boxes for banknotes or coins.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.MovementSource.Other">
+            <summary>
+            Other.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.FiscalDeviceCapabilities">
+            <summary>
+            Represents the capabilities of the fiscal device. 
+            </summary>
+            <remarks>
+            The capabilities should only be changed during the installation process of the fiscal device. 
+            Changes of the capabilities after the fiscal device starts operation are not permitted and may not
+            be recognized by the application.
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.FiscalDeviceCapabilities.#ctor(System.Boolean,System.Boolean)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.FiscalDeviceCapabilities"/> class.
+            </summary>
+            <param name="allowsVoid">if set to <see langword="true"/> void operations are allowed.</param>
+            <param name="sendSaleWithZeroTurnover">if set to <see langword="true"/> the application must send transactions with zero turnover.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.FiscalDeviceCapabilities.#ctor(System.Boolean,System.Boolean,System.Boolean)">
+            <summary>
+            <font color="red">This constructor is new in FDI version 3.0.</font>
+            <para>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.FiscalDeviceCapabilities"/> class.
+            </para>
+            </summary>
+            <param name="allowsVoid">if set to <see langword="true"/> void operations are allowed.</param>
+            <param name="sendSaleWithZeroTurnover">if set to <see langword="true"/> the application must send transactions with zero turnover.</param>
+            <param name="receiptPrintingOnlyOnFD">if set to <see langword="true"/> receipts must only be printed on the Fiscal Device.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.FiscalDeviceCapabilities.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceCapabilities.AllowsVoid">
+            <summary>
+            Gets the flag indicating if the fiscal device allows void operations.
+            </summary>
+            <value>
+            	<see langword="true"/> if void operations are allowed; otherwise, <see langword="false"/>.
+            </value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceCapabilities.SendSaleWithZeroTurnover">
+            <summary>
+            Gets the flag indicating if transactions with a zero turnover
+            must be sent to the fiscal device.
+            </summary>
+            <value>
+            	<see langword="true"/> if the application must send transactions with zero turnover; otherwise, <see langword="false"/>.
+            </value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.FiscalDeviceCapabilities.ReceiptPrintingOnlyOnFD">
+            <summary>
+            <font color="red">This property is new in FDI version 3.0.</font>
+            <para>
+            Gets a value indicating whether receipt printing is only allowed on the Fiscal Device.
+            </para>
+            </summary>
+            <value>
+            	<see langword="true"/> if receipts must only be printed on the Fiscal Device; otherwise, <see langword="false"/>.
+            </value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.IShift">
+            <summary>
+            Provides a mechanism for handling shifts of operators at attended devices.
+            </summary>
+            <remarks>
+            The IShift interface is used as an extension to the standard <see cref="T:SkiData.FiscalDevices.IFiscalDevice"/> interface.
+            Implementation of this interface is optional.
+            <para>
+            Only SKIDATA applications running on attended devices (manual pay stations) will use this interface
+            if it is implemented by the fiscal device.
+            </para>
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IShift.OpenShift(SkiData.FiscalDevices.Cashier)">
+            <summary>
+            The <see cref="M:SkiData.FiscalDevices.IShift.OpenShift(SkiData.FiscalDevices.Cashier)"/> method signals that a shift was opened by the SKIDATA application
+            for the specified cashier.
+            </summary>
+            <param name="cashier">The cashier.</param>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the shift was successfully opened.</returns>
+            <remarks>
+            The fiscal device has to handle the following situations gracefully:
+            <list type="bullet">
+            		<item><description>
+            Repeated calls of this method, while a shift with the same cashier is already open.
+            </description></item>
+            		<item><description>
+            A call of this method, while a shift with a different cashier is already open, without a preceding
+            call of <see cref="M:SkiData.FiscalDevices.IShift.CloseShift"/>.
+            </description></item>
+            	</list>
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IShift.CloseShift">
+            <summary>
+            The <see cref="M:SkiData.FiscalDevices.IShift.CloseShift"/> method signals that the current shift was closed by the SKIDATA application.
+            </summary>
+            <returns>An instance of <see cref="T:SkiData.FiscalDevices.Result"/> indicating whether the shift was successfully closed.</returns>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ReceiptPosition">
+            <summary>
+            <font color="red">This enumeration is new in FDI version 4.0.</font>
+            <para>
+            Specifies the desired position of a <see cref="T:SkiData.FiscalDevices.ReceiptElement"/> on the SKIDATA receipt.
+            </para>
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ReceiptPosition.Top">
+            <summary>
+            At the top of the receipt.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ReceiptPosition.AfterAddressBlock">
+            <summary>
+            After the address block.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ReceiptPosition.AfterSalesBlock">
+            <summary>
+            After the sales block.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ReceiptPosition.AfterPaymentBlock">
+            <summary>
+            After the payment block.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ReceiptPosition.AfterTaxBlock">
+            <summary>
+            After the tax block.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ReceiptPosition.Bottom">
+            <summary>
+            At the bottom of the receipt.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ElementType">
+            <summary>
+            <font color="red">This enumeration is new in FDI version 4.0.</font>
+            <para>
+            Specifies the element type of a <see cref="T:SkiData.FiscalDevices.ReceiptElement"/> on the SKIDATA receipt.
+            </para>
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ElementType.Text">
+            <summary>
+            <see cref="P:SkiData.FiscalDevices.ReceiptElement.Value"/> represents text to be printed on the receipt.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ElementType.Barcode">
+            <summary>
+            <see cref="P:SkiData.FiscalDevices.ReceiptElement.Value"/> represents the content of a barcode to be printed on the receipt.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.ElementType.Hyperlink">
+            <summary>
+            <see cref="P:SkiData.FiscalDevices.ReceiptElement.Value"/> represents a hyperlink to be printed on the receipt.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.BarcodeType">
+            <summary>
+            <font color="red">This enumeration is new in FDI version 4.0.</font>
+            <para>
+            Specifies the barcode type of a <see cref="T:SkiData.FiscalDevices.ReceiptElement"/> on the SKIDATA receipt.
+            </para>
+            </summary>
+            <remarks>
+            Is only relevant if <see cref="T:SkiData.FiscalDevices.ReceiptElement"/> represents a barcode.
+            </remarks>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.None">
+            <summary>
+            No barcode.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.QRCode">
+            <summary>
+            QR Code.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.DataMatrix">
+            <summary>
+            DataMatrix.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.Interleaved2of5">
+            <summary>
+            Interleaved2of5.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.Code39">
+            <summary>
+            Code39.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.Code128">
+            <summary>
+            Code128.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.PDF417">
+            <summary>
+            PDF417.
+            </summary>
+        </member>
+        <member name="F:SkiData.FiscalDevices.BarcodeType.Aztec">
+            <summary>
+            Aztec.
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ReceiptElement">
+            <summary>
+            <font color="red">This class is new in FDI version 4.0.</font>
+            <para>
+            Represents a receipt element for the SKIDATA receipt.
+            </para>
+            </summary>
+            <remarks>
+            The receipt elements can be used to modify the standard SKIDATA receipt.
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ReceiptElement.#ctor(SkiData.FiscalDevices.ElementType,SkiData.FiscalDevices.ReceiptPosition,SkiData.FiscalDevices.BarcodeType,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.ReceiptElement"/> class.
+            </summary>
+            <param name="elementType">Type of the element.</param>
+            <param name="position">The desired position on the receipt.</param>
+            <param name="barcodeType">Type of the barcode.</param>
+            <param name="value">The element value.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ReceiptElement.ToExtString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ReceiptElement.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ReceiptElement.Position">
+            <summary>
+            Gets the desired position on the SKIDATA receipt.
+            </summary>
+            <value>
+            The receipt position.
+            </value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ReceiptElement.ElementType">
+            <summary>
+            Gets the type of the element on the SKIDATA receipt.
+            </summary>
+            <value>
+            The type of the element.
+            </value>
+            <remarks>
+            Determines the type of the ReceiptElement.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ReceiptElement.BarcodeType">
+            <summary>
+            Gets the type of the barcode on the SKIDATA receipt.
+            </summary>
+            <value>
+            The type of the barcode.
+            </value>
+            <remarks>
+            Is only relevant if <see cref="P:SkiData.FiscalDevices.ReceiptElement.ElementType"/> indicates a barcode.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ReceiptElement.Value">
+            <summary>
+            Gets the value of the element to be printed on the SKIDATA receipt.
+            </summary>
+            <value>
+            The value.
+            </value>
+            <remarks>
+            Depending on <see cref="P:SkiData.FiscalDevices.ReceiptElement.ElementType"/>, the value can represent either text,
+            a hyperlink, or the content of a barcode.
+            </remarks>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ErrorClearedEventArgs">
+            <summary>
+            Supplies the data for clearing a static error.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ErrorClearedEventArgs.#ctor(SkiData.FiscalDevices.SkiDataErrorCode,System.Boolean)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.ErrorClearedEventArgs"/> class.
+            </summary>
+            <param name="errorCode">The SKIDATA error code.</param>
+            <param name="fiscalDeviceReady">
+            if set to <see langword="true"/> the fiscal device is ready to accept transactions; otherwise <see langword="false"/>.
+            </param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ErrorClearedEventArgs.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ErrorClearedEventArgs.ErrorCode">
+            <summary>
+            Gets the fiscal device error state.
+            </summary>
+            <remarks>
+            If there is more than one error state present, only the highest should be reported.
+            </remarks>
+            <value>The SKIDATA error code.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ErrorClearedEventArgs.FiscalDeviceReady">
+            <summary>
+            Gets a value indicating whether the fiscal device is ready to accept transactions.
+            </summary>
+            <value><see langword="true"/> if the fiscal device is ready; otherwise, <see langword="false"/>.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.ErrorOccurredEventArgs">
+            <summary>
+            Supplies the data for setting a static error.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ErrorOccurredEventArgs.#ctor(System.String,SkiData.FiscalDevices.SkiDataErrorCode,System.Boolean)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.ErrorOccurredEventArgs"/> class.
+            </summary>
+            <param name="errorMessage">The error message.</param>
+            <param name="errorCode">The SKIDATA error code.</param>
+            <param name="fiscalDeviceReady">
+            if set to <see langword="true"/> the fiscal device is ready to accept transactions; otherwise <see langword="false"/>.
+            </param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.ErrorOccurredEventArgs.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.ErrorOccurredEventArgs.ErrorMessage">
+            <summary>
+            Gets the error message.
+            </summary>
+            <remarks>The error message should describe the error in detail.</remarks>
+        </member>
+        <member name="T:SkiData.FiscalDevices.IrregularityDetectedEventArgs">
+            <summary>
+            Supplies the data for setting an irregularity.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IrregularityDetectedEventArgs.#ctor(System.String,SkiData.FiscalDevices.SkiDataIrregularityCode)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.IrregularityDetectedEventArgs"/> class.
+            </summary>
+            <param name="errorMessage">The error message.</param>
+            <param name="irregularityCode">The SKIDATA irregularity code.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.IrregularityDetectedEventArgs.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.IrregularityDetectedEventArgs.IrregularityCode">
+            <summary>
+            Gets the fiscal device error state.
+            </summary>
+            <remarks>
+            If there is more than one error state present, only the highest should be reported.
+            </remarks>
+            <value>The SKIDATA error code.</value>
+        </member>
+        <member name="P:SkiData.FiscalDevices.IrregularityDetectedEventArgs.ErrorMessage">
+            <summary>
+            Gets the error message.
+            </summary>
+            <remarks>The error message should describe the error in detail.</remarks>
+        </member>
+        <member name="T:SkiData.FiscalDevices.JournalizeEventArgs">
+            <summary>
+            Supplies the data used for the journalize mechanismn of the SKIDATA applications
+            in the <see cref="E:SkiData.FiscalDevices.IFiscalDevice.Journalize"/> event. 
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.JournalizeEventArgs.#ctor(System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.JournalizeEventArgs"/> class.
+            </summary>
+            <param name="message">The journal message.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.JournalizeEventArgs.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.JournalizeEventArgs.Message">
+            <summary>
+            Gets the journal message.
+            </summary>
+            <remarks>
+            The SKIDATA journalize mechanism requires that the stored message starts with
+            a four-digit transaction number followed by a blank before the actual message text. To suppress
+            the transaction number in the display, a combination of three blanks followed by the digit 0 (zero) can be used.
+            </remarks>
+            <example>
+            To store a journal message with transaction number 1234 use:
+            <code>
+            "1234 Journal Message"
+            </code>
+            To store a journal message without a transaction number use:
+            <code>
+            "   0 Journal Message"
+            </code>
+            </example>
+            <value>The message.</value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.TraceEventArgs">
+            <summary>
+            Supplies the data used for the trace mechanismn of the SKIDATA applications
+            in the <see cref="E:SkiData.FiscalDevices.IFiscalDevice.Trace"/> event. 
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TraceEventArgs.#ctor(System.String,System.Diagnostics.TraceLevel)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.TraceEventArgs"/> class.
+            </summary>
+            <param name="message">The trace message.</param>
+            <param name="level">The trace level.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TraceEventArgs.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TraceEventArgs.Message">
+            <summary>
+            Gets the trace message.
+            </summary>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TraceEventArgs.Level">
+            <summary>
+            Gets the trace level.
+            <seealso cref="T:System.Diagnostics.TraceLevel"/>
+            </summary>
+        </member>
+        <member name="T:SkiData.FiscalDevices.Result">
+            <summary>
+            Represents the result of method calls.
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Result.#ctor(System.Boolean)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.Result"/> class.
+            </summary>
+            <param name="methodSuccessful">if set to <see langword="true"/> the method call was successful.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.Result.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.Result.MethodSuccessful">
+            <summary>
+            Gets a value indicating whether the method call was successful.
+            </summary>
+            <value>
+            	<see langword="true"/> if the method call was successful; otherwise, <see langword="false"/>.
+            </value>
+        </member>
+        <member name="T:SkiData.FiscalDevices.TransactionResult">
+            <summary>
+            <font color="red">This class is new in FDI version 3.1.</font>
+            <para>
+            Represents the result of a call to <see cref="M:SkiData.FiscalDevices.IFiscalDevice.CloseTransaction"/>
+            </para>
+            </summary>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TransactionResult.#ctor(System.Boolean,System.String)">
+            <summary>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.TransactionResult"/> class.
+            </summary>
+            <param name="methodSuccessful">if set to <see langword="true"/> the method call was successful.</param>
+            <param name="transactionId">The transaction identifier.</param>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TransactionResult.#ctor(System.Boolean,System.String,SkiData.FiscalDevices.ReceiptElement[])">
+            <summary>
+            	<font color="red">This constructor is new in FDI version 4.0.</font>
+            	<para>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.TransactionResult"/> class.
+            </para>
+            </summary>
+            <param name="methodSuccessful">if set to <see langword="true"/> the method call was successful.</param>
+            <param name="transactionId">The transaction identifier.</param>
+            <param name="receiptElements">The receipt elements.</param>
+            <remarks>
+            The receipt elements can be used to modify the standard SKIDATA receipt.
+            For detailed information see <see cref="T:SkiData.FiscalDevices.ReceiptElement"/>.
+            <para>
+            The transaction ID can be used by the application to store a reference to the fiscal device transaction.
+            </para>
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TransactionResult.#ctor(System.Boolean,System.String,System.String,SkiData.FiscalDevices.ReceiptElement[])">
+            <summary>
+            	<font color="red">This constructor is new in FDI version 4.0.</font>
+            	<para>
+            Initializes a new instance of the <see cref="T:SkiData.FiscalDevices.TransactionResult"/> class.
+            </para>
+            </summary>
+            <param name="methodSuccessful">if set to <see langword="true"/> [method successful].</param>
+            <param name="transactionId">The transaction identifier.</param>
+            <param name="electronicReceipt">The electronic receipt.</param>
+            <param name="receiptElements">The receipt elements.</param>
+            <remarks>
+            The receipt elements can be used to modify the standard SKIDATA receipt.
+            For detailed information see <see cref="T:SkiData.FiscalDevices.ReceiptElement"/>.
+            <para>
+            The electronic receipt will be stored in the database of the SKIDATA System for later reference.
+            It may be used to store an electronically created signature or receipt of the transaction.
+            </para>
+            </remarks>
+        </member>
+        <member name="M:SkiData.FiscalDevices.TransactionResult.ToExtendedString">
+            <summary>
+            Returns a string that represents the current object.
+            </summary>
+            <returns>A <see cref="T:System.String"/> that represents the current object.</returns>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionResult.TransactionId">
+            <summary>
+            Gets the transaction ID of the fiscal device.
+            </summary>
+            <value>The transaction ID.</value>
+            <remarks>
+            Can be used by the application to store a reference to the fiscal device transaction.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionResult.ReceiptElements">
+            <summary>
+            <font color="red">This property is new in FDI version 4.0.</font>
+            <para>
+            Gets the receipt elements.
+            </para>
+            </summary>
+            <value>
+            The receipt elements.
+            </value>
+            <remarks>
+            The receipt elements can be used to modify the standard SKIDATA receipt.
+            For detailed information see <see cref="T:SkiData.FiscalDevices.ReceiptElement"/>.
+            </remarks>
+        </member>
+        <member name="P:SkiData.FiscalDevices.TransactionResult.ElectronicReceipt">
+            <summary>
+            <font color="red">This property is new in FDI version 4.0.</font>
+            <para>
+            Gets the electronic receipt.
+            </para>
+            </summary>
+            <value>
+            The electronic receipt.
+            </value>
+            <remarks>
+            The electronic receipt will be stored in the database of the SKIDATA System for later reference.
+            It may be used to store an electronically created signature or receipt of the transaction.
+            </remarks>
+        </member>
+    </members>
+</doc>
