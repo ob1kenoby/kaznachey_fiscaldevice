@@ -32,8 +32,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Atol.Drivers10.Fptr">
-      <HintPath>..\..\..\..\..\..\Program Files\ATOL\Drivers10\KKT\langs\csharp\Atol.Drivers10.Fptr.dll</HintPath>
+    <Reference Include="Atol.Drivers10.Fptr, Version=10.8.0.0, Culture=neutral, processorArchitecture=MSIL">
+      <SpecificVersion>False</SpecificVersion>
+      <HintPath>..\..\..\..\..\..\Program Files (x86)\ATOL\Drivers10\KKT\langs\csharp\Atol.Drivers10.Fptr.dll</HintPath>
     </Reference>
     <Reference Include="SDTrace">
       <HintPath>..\..\..\..\..\..\Program Files (x86)\Skidata\SKIDATA Fiscal Device SDK V4.0\Bin\SDTrace.dll</HintPath>
@@ -53,6 +54,7 @@
   <ItemGroup>
     <Compile Include="KaznacheyDevice.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Transaction.cs" />
   </ItemGroup>
   <ItemGroup>
     <WCFMetadata Include="Connected Services\" />

@@ -8,3 +8,4 @@ C:\Users\mise\Documents\src\Kaznachey\Kaznachey.FiscalDevice\obj\Debug\Kaznachey
 C:\Users\mise\Documents\src\Kaznachey\Kaznachey.FiscalDevice\obj\Debug\Kaznachey.FiscalDevice.csproj.CopyComplete
 C:\Users\mise\Documents\src\Kaznachey\Kaznachey.FiscalDevice\obj\Debug\Kaznachey.FiscalDevice.dll
 C:\Users\mise\Documents\src\Kaznachey\Kaznachey.FiscalDevice\obj\Debug\Kaznachey.FiscalDevice.pdb
+C:\Users\mise\Documents\src\Kaznachey\Kaznachey.FiscalDevice\bin\Debug\SDTrace.dll

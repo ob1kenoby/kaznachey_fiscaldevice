@@ -13,19 +13,40 @@ namespace Kaznachey.FiscalDevice
     public class KaznacheyDevice : IFiscalDevice2
     {
         #region SDInterfaceProperties
-        public string DeviceId => throw new NotImplementedException();
+        public string DeviceId
+        {
+            get { return _deviceID; }
+            set { _deviceID = value; }
+        }
 
-        public string Name => throw new NotImplementedException();
+        public string Name
+        {
+            get { return _name; }
+            set { _name = value; }
+        }
 
         public string ShortName => throw new NotImplementedException();
 
-        public FiscalDeviceCapabilities Capabilities => throw new NotImplementedException();
+        // Allows void / Do not print 0 turnover / Receipts are printed only on Fiscal Printer
+        public FiscalDeviceCapabilities Capabilities
+        {
+            get { return fiscalDeviceCapabilities; }
+        }
 
-        public StateInfo DeviceState => throw new NotImplementedException();
+        public StateInfo DeviceState
+        {
+            get { return _deviceState; }
+            set { _deviceState = value; }
+        }
         #endregion
 
         #region Properties
-        private readonly IFptr fiscalPrinter;
+        private IFptr Kaznachey;
+        private Transaction CurrentTransaction;
+        private string _deviceID;
+        private string _name;
+        private StateInfo _deviceState;
+        private FiscalDeviceCapabilities fiscalDeviceCapabilities;
         #endregion
 
         #region Events
@@ -40,99 +61,219 @@ namespace Kaznachey.FiscalDevice
         #region Constructor
         public KaznacheyDevice()
         {
-            //@"C:\Users\mise\Documents\FDI\FDITest\fptr10.dll"
-            this.fiscalPrinter = new Fptr();
-
-            // Sets model of the printer to Kaznachey
-            string fiscalModel = Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString();
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, fiscalModel);
-
-            // Connection via Ethernet
-            string connection = Constants.LIBFPTR_PORT_TCPIP.ToString();
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, connection);
-            WriteTrace(TraceLevel.Verbose, $"Installing Fiscal Device {fiscalModel} via {connection}.");
+            // Set the capabilities of the fiscal device: allows void, do not print 0 turnover, print only on FD
+            this.fiscalDeviceCapabilities = new FiscalDeviceCapabilities(true, false, true);
         }
         #endregion
 
         #region SDInterfaceMethods
+        public Result Install(FiscalDeviceConfiguration configuration)
+        {
+            WriteTrace(TraceLevel.Verbose, $"An instance of the Fptr class is being instantiated (new fiscal device).");
+            //The Library should be @ OEM\FDI folder
+            this.Kaznachey = new Fptr();
+
+            WriteTrace(TraceLevel.Verbose, $"Setting the model of the fiscal printer.");
+            // Sets model of the printer to Kaznachey
+            string fiscalModel = Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString();
+            Kaznachey.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, fiscalModel);
+            WriteTrace(TraceLevel.Verbose, $"The model of the fiscal printer is set to {fiscalModel}.");
+
+            // Connection via Ethernet
+            string connection = Constants.LIBFPTR_PORT_TCPIP.ToString();
+            Kaznachey.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, connection);
+            WriteTrace(TraceLevel.Verbose, $"Installing Fiscal Device {fiscalModel} via {connection}.");
+
+            this.DeviceId = configuration.DeviceId;
+            this.Name = configuration.DeviceName;
+            WriteTrace(TraceLevel.Verbose, $"Device ID: {DeviceId}, Device name: {Name}");
+
+            // Sets IP address and port of fiscal device
+            string[] IPSettings = configuration.CommunicationChannel.Split(':');
+            Kaznachey.setSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS, IPSettings[0]);
+            Kaznachey.setSingleSetting(Constants.LIBFPTR_SETTING_IPPORT, IPSettings[1]);
+            Kaznachey.applySingleSettings();
+            WriteTrace(TraceLevel.Verbose, $"Connection Settings: {Kaznachey.getSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS)}:" +
+                $"{Kaznachey.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
+
+            // Test the connection
+            bool result = false;
+            if (OpenConnection())
+            {
+                // Set the Cashier. TO DO: take name of the cashier from the settings.
+                Kaznachey.setParam(1021, "Иванов Иван");
+                Kaznachey.setParam(1203, "123456789047");
+                // TODO: Get cashiers name from the settings and set the parameter to fiscal device
+                // Do not print receipts when opening the shift. TO DO: Get that from the settings file.
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
+                // Print transaction receipts.
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_RECEIPT_ELECTRONICALLY, false);
+                SetCurrentTime();
+                result = ResultToBool(Kaznachey.beep());
+            }
+            CloseConnection();
+            WriteTrace(TraceLevel.Verbose, $"Initialisation succesfull: {result}");
+
+            if (result)
+            {
+                this.DeviceState = new StateInfo(result, SkiDataErrorCode.Ok, "Installation of the device successfull");
+            }
+            else
+            {
+                this.DeviceState = RaiseFiscalDeviceError();
+            }
+            return new Result(result);
+        }
+
         public Result AddDiscount(Discount discount)
         {
-            throw new NotImplementedException();
+            // ATM there is no discount handling
+            WriteTrace(TraceLevel.Verbose, discount.ToExtendedString());
+            return new Result(true);
         }
 
         public Result AddItem(Item item)
         {
-            throw new NotImplementedException();
+            bool positionAdded = false;
+            if (CurrentTransaction.IsOpen())
+            {
+                // Name of the position
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Description);
+                // Set's the price of 1 item
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_PRICE, (double)item.UnitPrice);
+                // Set quantity
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_QUANTITY, (double)item.Quantity);
+                // Set the VAT to 20%. TO DO ? Some way to configure VAT
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_TAX_TYPE, Constants.LIBFPTR_TAX_VAT20);
+                // register the position
+                positionAdded = ResultToBool(Kaznachey.registration());
+                WriteTrace(TraceLevel.Verbose, $"Add new item: {item.ToExtendedString()}");
+                if (!positionAdded)
+                {
+                    RaiseFiscalDeviceError();
+                }
+            }
+            else
+            {
+                WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {Kaznachey.errorDescription()}");
+            }
+            return new Result(positionAdded);
         }
 
         public Result AddPayment(Payment payment)
         {
-            throw new NotImplementedException();
+            bool paymentAdded = false;
+            if (CurrentTransaction.IsOpen())
+            {
+                // Set the payment type to electronic. TO DO - get from the system automatically when printing the receipt.
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_ELECTRONICALLY);
+                // Amount of payment
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_PAYMENT_SUM, (double)payment.Amount);
+                paymentAdded = ResultToBool(Kaznachey.payment());
+                WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
+                if (!paymentAdded)
+                {
+                    RaiseFiscalDeviceError();
+                }
+            }
+            else
+            {
+                WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {Kaznachey.errorDescription()}");
+            }
+            return new Result(paymentAdded);
         }
 
         public TransactionResult CloseTransaction()
         {
-            throw new NotImplementedException();
+            bool transactionClosed = false;
+            if (CurrentTransaction.IsOpen())
+            {
+                transactionClosed = ResultToBool(Kaznachey.closeReceipt());
+                if (transactionClosed && !ResultToBool(Kaznachey.checkDocumentClosed()))
+                {
+                    CurrentTransaction.Close();
+                }
+                else
+                {
+                    RaiseFiscalDeviceError();
+                }
+            }
+            else
+            {
+                WriteTrace(TraceLevel.Error, "There is no open transaction to close.");
+            }
+            CloseConnection();
+            return new TransactionResult(transactionClosed, CurrentTransaction.TransactionID, "", new ReceiptElement[0]);
         }
 
         public void Dispose()
-        {
-            this.fiscalPrinter.destroy();
+        { this.Kaznachey.destroy();
         }
 
         public Result EndOfDay()
         {
-            fiscalPrinter.open();
-            if (fiscalPrinter.isOpened())
+            bool shiftClosed = false;
+            if (OpenConnection())
             {
                 // Set param to print Z-report
-                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
                 // Print report
-                fiscalPrinter.report();
-                if (fiscalPrinter.checkDocumentClosed() < 0)
+                shiftClosed = ResultToBool(Kaznachey.report());
+                if (!shiftClosed || !ResultToBool(Kaznachey.checkDocumentClosed()))
                 {
-                    WriteTrace(TraceLevel.Error, $"Error while printing Z-report: {fiscalPrinter.errorDescription()}");
-                    RaiseError(fiscalPrinter.errorCode(), fiscalPrinter.errorDescription());
+                    WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {Kaznachey.errorDescription()}");
+                    RaiseFiscalDeviceError();
                 }
             }
-            fiscalPrinter.close();
-        }
-
-        public Result Install(FiscalDeviceConfiguration configuration)
-        {
-            // Sets IP address and port of fiscal device
-            // Sets MAC to fiscal device
-            string[] IPSettings = configuration.CommunicationChannel.Split(':');
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS, IPSettings[0]);
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPPORT, IPSettings[1]);
-            fiscalPrinter.applySingleSettings();
-            WriteTrace(TraceLevel.Verbose, $"Connection Settings: {fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS)}:" +
-                $"{fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
-
-            // Test the connection
-            fiscalPrinter.open();
-            int madeSound = -1;
-            if (fiscalPrinter.isOpened())
+            else
             {
-                // TO DO: Get cashiers name from the settings and set the parameter to fiscal device
-                // TO DO: Move the parameter below into the settings
-                // Do not print receipts when opening the shift 
-                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
-                SetCurrentTime();
-                madeSound = fiscalPrinter.beep();
+                RaiseFiscalDeviceError();
             }
-            fiscalPrinter.close();
-            return new Result(madeSound >= 0);
+            CloseConnection();
+            return new Result(shiftClosed);
         }
 
         public void Notify(int notificationId)
         {
-            throw new NotImplementedException();
+            WriteTrace(TraceLevel.Verbose, $"Notification received: {notificationId}");
         }
 
         public Result OpenTransaction(TransactionData transactionData)
         {
-            throw new NotImplementedException();
+            CurrentTransaction = new Transaction(transactionData.ReferenceId);
+            WriteTrace(TraceLevel.Verbose, $"Open Transaction ID {CurrentTransaction.TransactionID}");
+            int attemptCount = 0;
+            while (!CurrentTransaction.IsOpen() && attemptCount < 3)
+            {
+                attemptCount++;
+                if (OpenConnection())
+                {
+                    // Print the receipt on the receipt printer (not electronic)
+                    Kaznachey.setParam(Constants.LIBFPTR_PARAM_RECEIPT_TYPE, Constants.LIBFPTR_RT_SELL);
+                    if (ResultToBool(Kaznachey.openReceipt()))
+                    {
+                        CurrentTransaction.Open();
+                    }
+                    else if (Kaznachey.errorCode() == 68)
+                    {
+                        WriteTrace(TraceLevel.Error, $"Error opening the transaction: {Kaznachey.errorDescription()}");
+                        EndOfDay();
+                    }
+                    else
+                    {
+                        RaiseFiscalDeviceError();
+                    }
+                }
+                else
+                {
+                    RaiseFiscalDeviceError();
+                }
+            }
+            if (!CurrentTransaction.IsOpen())
+            {
+                CloseConnection();
+            }
+            return new Result(CurrentTransaction.IsOpen());
         }
 
         /// <summary>
@@ -142,7 +283,7 @@ namespace Kaznachey.FiscalDevice
         /// <param name="cultureInfo"></param>
         public void SetDisplayLanguage(CultureInfo cultureInfo)
         {
-            // this.WriteTrace(TraceLevel.Verbose, $"SetDisplayLanguage - {cultureInfo.EnglishName}");
+            this.WriteTrace(TraceLevel.Verbose, $"SetDisplayLanguage - {cultureInfo.EnglishName}");
             // Set LangIndex = 1???
         }
 
@@ -153,7 +294,18 @@ namespace Kaznachey.FiscalDevice
 
         public Result VoidTransaction()
         {
-            throw new NotImplementedException();
+            if (OpenConnection() && CurrentTransaction.IsOpen())
+            {
+                if (ResultToBool(Kaznachey.cancelReceipt()))
+                {
+                    CurrentTransaction.Close();
+                }
+                else
+                {
+                    RaiseFiscalDeviceError();
+                }
+            }
+            return new Result(!CurrentTransaction.IsOpen());
         }
 
         Result IFiscalDevice.CloseTransaction()
@@ -172,15 +324,19 @@ namespace Kaznachey.FiscalDevice
         private void SetCurrentTime()
         {
             WriteTrace(TraceLevel.Verbose, $"Setting date and time: {DateTime.Now}");
-            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_DATE_TIME, DateTime.Now);
+            Kaznachey.setParam(Constants.LIBFPTR_PARAM_DATE_TIME, DateTime.Now);
         }
 
-        private void RaiseError(int errorCode, string errorDescription)
+        private StateInfo RaiseFiscalDeviceError()
         {
+            int errorCode = Kaznachey.errorCode();
+            string errorDescription = Kaznachey.errorDescription();
+            WriteTrace(TraceLevel.Error, $"Fiscal device error: {errorCode}: {errorDescription}");
             SkiDataErrorCode sdErrorCode = SkiDataErrorCode.Ok;
             bool fiscalDeviceReady = true;
             switch (errorCode)
             {
+                // Errors communicating with the device
                 case 1:   // 001 - LIBFPTR_ERROR_CONNECTION_DISABLED - Соединение не установлено
                 case 2:   // 002 - LIBFPTR_ERROR_NO_CONNECTION - Нет связи
                 case 3:   // 003 - LIBFPTR_ERROR_PORT_BUSY - Порт занят
@@ -188,6 +344,7 @@ namespace Kaznachey.FiscalDevice
                     sdErrorCode = SkiDataErrorCode.CommunicationError;
                     fiscalDeviceReady = false;
                     break;
+                // Internal errors that prevents device from working
                 case 5:   // 005 - LIBFPTR_ERROR_INCORRECT_DATA - Некорректные данные от устройства
                 case 6:   // 006 - LIBFPTR_ERROR_INTERNAL - Внутренняя ошибка библиотеки
                 case 8:   // 008 - LIBFPTR_ERROR_NO_REQUIRED_PARAM - Не найден обязательный параметр
@@ -197,6 +354,7 @@ namespace Kaznachey.FiscalDevice
                     sdErrorCode = SkiDataErrorCode.ConfigurationError;
                     fiscalDeviceReady = false;
                     break;
+                // Some other errors that I don't yet know how to handle
                 case 7:   // 007 - LIBFPTR_ERROR_UNSUPPORTED_CAST - Неподдерживаемое преобразование типа параметра
                 case 11:  // 011 - LIBFPTR_ERROR_NOT_SUPPORTED - Не поддерживается в данной версии (драйвера или ККТ)
                 case 12:  // 012 - LIBFPTR_ERROR_INVALID_MODE - Не поддерживается в данном режиме
@@ -204,8 +362,36 @@ namespace Kaznachey.FiscalDevice
                     sdErrorCode = SkiDataErrorCode.OtherWarning;
                     fiscalDeviceReady = true;
                     break;
+                // Internal errors that require action and do not prevent device from working
+                case 68:
+                    sdErrorCode = SkiDataErrorCode.CommunicationError;
+                    fiscalDeviceReady = true;
+                    break;
             }
-            this.ErrorOccurred?.Invoke(this, new ErrorOccurredEventArgs(errorDescription, sdErrorCode, fiscalDeviceReady);
+            this.ErrorOccurred?.Invoke(this, new ErrorOccurredEventArgs(errorDescription, sdErrorCode, fiscalDeviceReady));
+            return new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
+        }
+
+        private bool ResultToBool(int result)
+        {
+            return result >= 0;
+        }
+
+        private bool OpenConnection()
+        {
+            if (!Kaznachey.isOpened())
+            {
+                Kaznachey.open();
+            }
+            return Kaznachey.isOpened();
+        }
+
+        private void CloseConnection()
+        {
+            if (Kaznachey.isOpened())
+            {
+                Kaznachey.close();
+            }
         }
         #endregion
     }
