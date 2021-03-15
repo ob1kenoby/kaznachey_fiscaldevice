@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 using System.Diagnostics;
 using SkiData.FiscalDevices;
 using Atol.Drivers10.Fptr;
@@ -35,7 +34,7 @@ namespace Kaznachey.FiscalDevice
 
         public StateInfo DeviceState
         {
-            get { return _deviceState; }
+            get { return CheckState(); }
             set { _deviceState = value; }
         }
         #endregion
@@ -325,6 +324,23 @@ namespace Kaznachey.FiscalDevice
         {
             WriteTrace(TraceLevel.Verbose, $"Setting date and time: {DateTime.Now}");
             Kaznachey.setParam(Constants.LIBFPTR_PARAM_DATE_TIME, DateTime.Now);
+        }
+
+        private StateInfo CheckState()
+        {
+            bool state = false;
+            SkiDataErrorCode sdErrorCode = SkiDataErrorCode.Ok;
+            string errorDescription = "Todo bien";
+            if (OpenConnection())
+            {
+                state = ResultToBool(Kaznachey.beep());
+            }
+            if (!state)
+            {
+                sdErrorCode = SkiDataErrorCode.CommunicationError;
+                errorDescription = "Something is wrong";
+            }
+            return new StateInfo(state, sdErrorCode, errorDescription);
         }
 
         private StateInfo RaiseFiscalDeviceError()
