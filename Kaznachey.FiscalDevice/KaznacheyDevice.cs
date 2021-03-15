@@ -40,12 +40,13 @@ namespace Kaznachey.FiscalDevice
         #endregion
 
         #region Properties
+        private bool hasError;
         private IFptr Kaznachey;
         private Transaction CurrentTransaction;
         private string _deviceID;
         private string _name;
         private StateInfo _deviceState;
-        private FiscalDeviceCapabilities fiscalDeviceCapabilities;
+        private readonly FiscalDeviceCapabilities fiscalDeviceCapabilities;
         #endregion
 
         #region Events
