@@ -119,7 +119,7 @@ namespace Kaznachey.FiscalDevice
             }
             else
             {
-                this.DeviceState = RaiseFiscalDeviceError();
+                this.DeviceState = GetErrorType();
             }
             return new Result(result);
         }
@@ -137,19 +137,21 @@ namespace Kaznachey.FiscalDevice
             if (CurrentTransaction.IsOpen())
             {
                 // Name of the position
-                Kaznachey.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Description);
+                Kaznachey.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Name);
                 // Set's the price of 1 item
                 Kaznachey.setParam(Constants.LIBFPTR_PARAM_PRICE, (double)item.UnitPrice);
                 // Set quantity
                 Kaznachey.setParam(Constants.LIBFPTR_PARAM_QUANTITY, (double)item.Quantity);
                 // Set the VAT to 20%. TO DO ? Some way to configure VAT
                 Kaznachey.setParam(Constants.LIBFPTR_PARAM_TAX_TYPE, Constants.LIBFPTR_TAX_VAT20);
+                // Set the type of the commodity to SERVICE
+                Kaznachey.setParam(1212, 4);
                 // register the position
                 positionAdded = ResultToBool(Kaznachey.registration());
                 WriteTrace(TraceLevel.Verbose, $"Add new item: {item.ToExtendedString()}");
                 if (!positionAdded)
                 {
-                    RaiseFiscalDeviceError();
+                    GetErrorType();
                 }
             }
             else
@@ -172,7 +174,7 @@ namespace Kaznachey.FiscalDevice
                 WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
                 if (!paymentAdded)
                 {
-                    RaiseFiscalDeviceError();
+                    GetErrorType();
                 }
             }
             else
@@ -194,7 +196,7 @@ namespace Kaznachey.FiscalDevice
                 }
                 else
                 {
-                    RaiseFiscalDeviceError();
+                    GetErrorType();
                 }
             }
             else
@@ -221,12 +223,12 @@ namespace Kaznachey.FiscalDevice
                 if (!shiftClosed || !ResultToBool(Kaznachey.checkDocumentClosed()))
                 {
                     WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {Kaznachey.errorDescription()}");
-                    RaiseFiscalDeviceError();
+                    GetErrorType();
                 }
             }
             else
             {
-                RaiseFiscalDeviceError();
+                GetErrorType();
             }
             CloseConnection();
             return new Result(shiftClosed);
@@ -260,12 +262,12 @@ namespace Kaznachey.FiscalDevice
                     }
                     else
                     {
-                        RaiseFiscalDeviceError();
+                        GetErrorType();
                     }
                 }
                 else
                 {
-                    RaiseFiscalDeviceError();
+                    GetErrorType();
                 }
             }
             if (!CurrentTransaction.IsOpen())
@@ -301,7 +303,7 @@ namespace Kaznachey.FiscalDevice
                 }
                 else
                 {
-                    RaiseFiscalDeviceError();
+                    GetErrorType();
                 }
             }
             return new Result(!CurrentTransaction.IsOpen());
@@ -343,7 +345,7 @@ namespace Kaznachey.FiscalDevice
             return new StateInfo(state, sdErrorCode, errorDescription);
         }
 
-        private StateInfo RaiseFiscalDeviceError()
+        private StateInfo GetErrorType()
         {
             int errorCode = Kaznachey.errorCode();
             string errorDescription = Kaznachey.errorDescription();
