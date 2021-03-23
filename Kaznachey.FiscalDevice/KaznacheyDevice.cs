@@ -49,6 +49,8 @@ namespace Kaznachey.FiscalDevice
         private StateInfo _deviceState;
         private readonly FiscalDeviceCapabilities fiscalDeviceCapabilities;
         private bool isConnectionOpen;
+        private bool isElectronicPayment;
+        private string electronicPaymentReceipt;
         #endregion
 
         #region Events
@@ -63,8 +65,11 @@ namespace Kaznachey.FiscalDevice
         #region Constructor
         public KaznacheyDevice()
         {
-            // Set the capabilities of the fiscal device: allows void, do not print 0 turnover, print only on FD
-            this.fiscalDeviceCapabilities = new FiscalDeviceCapabilities(true, false, true);
+            // Setting the device capabilities
+            bool allowVoid = true;          // Allow void of transaction
+            bool printNilReceipt = false;   // Print receipts with 0 turnover
+            bool printOnlyOnFiscal = true;  // Do not print on a receipt printer (only on fiscal printer)
+            this.fiscalDeviceCapabilities = new FiscalDeviceCapabilities(allowVoid, printNilReceipt, printOnlyOnFiscal);
         }
         #endregion
 
@@ -77,6 +82,7 @@ namespace Kaznachey.FiscalDevice
 
             WriteTrace(TraceLevel.Verbose, $"Setting the model of the fiscal printer.");
             // Sets model of the printer to Kaznachey
+            // TO DO: Make config file with the ability to select any ATOL printer
             string fiscalModel = Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString();
             FiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, fiscalModel);
             WriteTrace(TraceLevel.Verbose, $"The model of the fiscal printer is set to {fiscalModel}.");
@@ -102,11 +108,13 @@ namespace Kaznachey.FiscalDevice
             bool result = false;
             if (OpenConnection())
             {
-                // Set the Cashier. TO DO: take name of the cashier from the settings.
-                FiscalPrinter.setParam(1021, "Иванов Иван");
-                FiscalPrinter.setParam(1203, "123456789047");
+                // Set the Cashier.
                 // TODO: Get cashiers name from the settings and set the parameter to fiscal device
-                // Do not print receipts when opening the shift. TO DO: Get that from the settings file.
+                // Enable it only if it's a desktop printer
+                // FiscalPrinter.setParam(1021, "Иванов Иван");
+                // FiscalPrinter.setParam(1203, "123456789047");
+                // Do not print receipts when opening the shift.
+                // TO DO: Get that from the settings file.
                 FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
                 // Print transaction receipts.
                 FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_ELECTRONICALLY, false);
@@ -176,8 +184,18 @@ namespace Kaznachey.FiscalDevice
             bool paymentAdded = false;
             if (CurrentTransaction.IsOpen())
             {
-                // Set the payment type to electronic. TO DO - get from the system automatically when printing the receipt.
-                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_ELECTRONICALLY);
+                // Set the payment type to electronic or cash
+                this.isElectronicPayment = "CreditCard".Equals(payment.PaymentType);
+                if (this.isElectronicPayment)
+                {
+                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_ELECTRONICALLY);
+                    this.electronicPaymentReceipt = payment.Description;
+                }
+                else
+                {
+                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_CASH);
+                    this.electronicPaymentReceipt = null;
+                }
                 // Amount of payment
                 FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_SUM, (double)payment.Amount);
                 paymentAdded = ResultToBool(FiscalPrinter.payment());
@@ -213,14 +231,19 @@ namespace Kaznachey.FiscalDevice
             {
                 WriteTrace(TraceLevel.Error, "There is no open transaction to close.");
             }
-            TransactionResult transactionResult = new TransactionResult(transactionClosed, CurrentTransaction.TransactionID, "", new ReceiptElement[0]);
-            if (transactionClosed && transactionResult.ElectronicReceipt != null)
+             if (transactionClosed && this.isElectronicPayment)
             {
-                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, transactionResult.ElectronicReceipt);
+                FiscalPrinter.beginNonfiscalDocument();
+                string[] electronicReceipt = this.electronicPaymentReceipt.Split('\n');
+                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT_WRAP, 1);
+                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, $"Это строка: {this.electronicPaymentReceipt}");
                 FiscalPrinter.printText();
-            }
+                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, $"А это элемент массива: {electronicReceipt[0]}");
+                FiscalPrinter.printText();
+                FiscalPrinter.endNonfiscalDocument();
+             }
             CloseConnection();
-            return transactionResult;
+            return new TransactionResult(transactionClosed, CurrentTransaction.TransactionID, "", new ReceiptElement[0]);
         }
 
         public void Dispose()
