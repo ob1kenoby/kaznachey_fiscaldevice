@@ -141,7 +141,6 @@ namespace Kaznachey.FiscalDevice
                 WriteTrace(TraceLevel.Verbose, $"Attempt No {attemptCount}");
                 if (OpenConnection())
                 {
-                    CheckState();
                     // Print the receipt on the receipt printer (not electronic)
                     FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_ELECTRONICALLY, false);
                     FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_TYPE, Constants.LIBFPTR_RT_SELL);
@@ -322,7 +321,6 @@ namespace Kaznachey.FiscalDevice
             bool shiftClosed = false;
             if (OpenConnection())
             {
-                CheckState();
                 shiftClosed = FiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
                 WriteTrace(TraceLevel.Verbose, $"Shift is not opened: {shiftClosed}");
                 if (!shiftClosed)
