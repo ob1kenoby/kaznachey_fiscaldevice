@@ -1,0 +1,1 @@
+# kaznachey_ficaldevice
