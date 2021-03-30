@@ -40,7 +40,7 @@ namespace Kaznachey.FiscalDevice
         #region Properties
         private bool hasError;
         //private bool hasWarning;
-        private IFptr FiscalPrinter;
+        protected IFptr FiscalPrinter;
         private Transaction CurrentTransaction;
         private string _deviceID;
         private string _name;
@@ -132,47 +132,14 @@ namespace Kaznachey.FiscalDevice
 
         public Result OpenTransaction(TransactionData transactionData)
         {
-            CurrentTransaction = new Transaction(transactionData.ReferenceId);
+            if (CurrentTransaction != null)
+            {
+                WriteTrace(TraceLevel.Verbose, $"Another Open Transaction Found. ID {CurrentTransaction.TransactionID}");
+                VoidTransaction();
+            }
             WriteTrace(TraceLevel.Verbose, $"Open Transaction ID {CurrentTransaction.TransactionID}");
-            int attemptCount = 0;
-            while (!CurrentTransaction.IsOpen() && attemptCount < 3)
-            {
-                attemptCount++;
-                WriteTrace(TraceLevel.Verbose, $"Attempt No {attemptCount}");
-                if (OpenConnection())
-                {
-                    // Print the receipt on the receipt printer (not electronic)
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_ELECTRONICALLY, false);
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_TYPE, Constants.LIBFPTR_RT_SELL);
-                    if (ResultToBool(FiscalPrinter.openReceipt()))
-                    {
-                        CurrentTransaction.Open();
-                    }
-                    else if (FiscalPrinter.errorCode() == 68)
-                    {
-                        WriteTrace(TraceLevel.Error, $"Error opening the transaction: {FiscalPrinter.errorDescription()}");
-                        EndOfDay();
-                    }
-                    else if (FiscalPrinter.errorCode() == 69)
-                    {
-                        this.VoidTransaction();
-                    }
-                    else
-                    {
-                        CheckForError();
-                    }
-                }
-                else
-                {
-                    CheckForError();
-                }
-            }
-            if (!CurrentTransaction.IsOpen())
-            {
-                CloseConnection();
-            }
-            WriteTrace(TraceLevel.Verbose, $"New transaction is open: {CurrentTransaction.IsOpen()}");
-            return new Result(CurrentTransaction.IsOpen());
+            CurrentTransaction = new Transaction(transactionData.ReferenceId);
+            return new Result(CurrentTransaction != null);
         }
 
         public Result AddDiscount(Discount discount)
@@ -375,7 +342,7 @@ namespace Kaznachey.FiscalDevice
             throw new NotImplementedException();
         }
 
-        public Result VoidTransaction()
+        protected Result VoidTransaction()
         {
             if (OpenConnection() && CurrentTransaction.IsOpen())
             {
@@ -454,7 +421,7 @@ namespace Kaznachey.FiscalDevice
             //}
         }
 
-        private StateInfo CheckForError()
+        protected StateInfo CheckForError()
         {
             int errorCode = FiscalPrinter.errorCode();
             string errorDescription = FiscalPrinter.errorDescription();
@@ -513,12 +480,7 @@ namespace Kaznachey.FiscalDevice
             return new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
         }
 
-        private bool ResultToBool(int result)
-        {
-            return result >= 0;
-        }
-
-        private bool OpenConnection()
+        protected bool OpenConnection()
         {
             if (!FiscalPrinter.isOpened())
             {
@@ -529,7 +491,7 @@ namespace Kaznachey.FiscalDevice
             return isOpened;
         }
 
-        private void CloseConnection()
+        protected void CloseConnection()
         {
             if (FiscalPrinter.isOpened())
             {
