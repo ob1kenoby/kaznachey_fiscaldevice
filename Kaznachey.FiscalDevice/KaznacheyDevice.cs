@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using System.Diagnostics;
 using SkiData.FiscalDevices;
 using Atol.Drivers10.Fptr;
 using System.Globalization;
+using System.Diagnostics;
 
 namespace Kaznachey.FiscalDevice
 {
@@ -33,14 +33,13 @@ namespace Kaznachey.FiscalDevice
 
         public StateInfo DeviceState
         {
-            get { return CheckState(); }
+            get { return fiscalPrinter.CheckState(); }
         }
         #endregion
 
         #region Properties
         private bool hasError;
-        //private bool hasWarning;
-        protected IFptr FiscalPrinter;
+        private FiscalPrinter fiscalPrinter;
         private Transaction CurrentTransaction;
         private string _deviceID;
         private string _name;
@@ -77,19 +76,19 @@ namespace Kaznachey.FiscalDevice
 
             WriteTrace(TraceLevel.Verbose, $"An instance of the Fptr class is being instantiated (new fiscal device).");
             //The ATOL v10 Library should be @ OEM\FDI folder
-            this.FiscalPrinter = new Fptr();
+            this.fiscalPrinter = new FiscalPrinter(this);
 
             WriteTrace(TraceLevel.Verbose, $"Setting the model of the fiscal printer.");
             // Sets model of the printer to Kaznachey
             // TO DO: Make config file with the ability to select any ATOL printer
             string fiscalModel = Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString();
-            FiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, fiscalModel);
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, fiscalModel);
             WriteTrace(TraceLevel.Verbose, $"The model of the fiscal printer is set to {fiscalModel}.");
 
             // Connection via Ethernet
             // TO DO Get type of connection from FiscalDeviceConfiguration
             string connection = Constants.LIBFPTR_PORT_TCPIP.ToString();
-            FiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, connection);
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, connection);
             WriteTrace(TraceLevel.Verbose, $"Installing Fiscal Device {fiscalModel} via {connection}.");
 
             this.DeviceId = configuration.DeviceId;
@@ -99,15 +98,15 @@ namespace Kaznachey.FiscalDevice
             // Sets IP address and port of fiscal device
             // If adding serial connection - move to separate method
             string[] IPSettings = configuration.CommunicationChannel.Split(':');
-            FiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS, IPSettings[0]);
-            FiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPPORT, IPSettings[1]);
-            FiscalPrinter.applySingleSettings();
-            WriteTrace(TraceLevel.Verbose, $"Connection Settings: {FiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS)}:" +
-                $"{FiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS, IPSettings[0]);
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPPORT, IPSettings[1]);
+            fiscalPrinter.applySingleSettings();
+            WriteTrace(TraceLevel.Verbose, $"Connection Settings: {fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS)}:" +
+                $"{fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
 
             // Test the connection
             bool result = false;
-            if (OpenConnection())
+            if (fiscalPrinter.OpenConnection())
             {
                 // Set the Cashier.
                 // TODO: Get cashiers name from the settings and set the parameter to fiscal device
@@ -116,11 +115,11 @@ namespace Kaznachey.FiscalDevice
                 // FiscalPrinter.setParam(1203, "123456789047");
                 // Do not print receipts when opening the shift.
                 // TO DO: Get that from the settings file.
-                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
-                SetCurrentTime();
-                result = ResultToBool(FiscalPrinter.beep());
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
+                fiscalPrinter.SetCurrentTime();
+                result = fiscalPrinter.ResultToBool(fiscalPrinter.beep());
             }
-            CloseConnection();
+            fiscalPrinter.CloseConnection();
             WriteTrace(TraceLevel.Verbose, $"Initialisation succesfull: {result}");
 
             if (!result)
@@ -138,7 +137,7 @@ namespace Kaznachey.FiscalDevice
                 VoidTransaction();
             }
             WriteTrace(TraceLevel.Verbose, $"Open Transaction ID {CurrentTransaction.TransactionID}");
-            CurrentTransaction = new Transaction(transactionData.ReferenceId);
+            CurrentTransaction = new Transaction(this, fiscalPrinter, transactionData.ReferenceId);
             return new Result(CurrentTransaction != null);
         }
 
@@ -152,35 +151,35 @@ namespace Kaznachey.FiscalDevice
         public Result AddItem(Item item)
         {
             bool positionAdded = false;
-            if (CurrentTransaction.IsOpen() && OpenConnection())
+            if (CurrentTransaction.IsOpen() && fiscalPrinter.OpenConnection())
             {
                 //Print number of the ticket
                 if (item is ParkingItem parkingItem)
                 {
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, $"Номер билета: {parkingItem.TicketId}");
-                    bool ticketNumberPrinted = ResultToBool(FiscalPrinter.printText());
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, $"Номер билета: {parkingItem.TicketId}");
+                    bool ticketNumberPrinted = fiscalPrinter.ResultToBool(fiscalPrinter.printText());
                     WriteTrace(TraceLevel.Verbose, $"Ticket ID {parkingItem.TicketId} is printed: {ticketNumberPrinted}");
                 }
                 if (!item.ItemType.Equals(ItemType.RedeemOfCredit))
                 {
                     // Name of the position
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Name);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Name);
                     // Set's the price of 1 item
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PRICE, (double)item.UnitPrice);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PRICE, (double)item.UnitPrice);
                     // Set quantity
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_QUANTITY, (double)item.Quantity);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_QUANTITY, (double)item.Quantity);
                     // Set the VAT to 20%
                     // TO DO ? Some way to configure VAT
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TAX_TYPE, Constants.LIBFPTR_TAX_VAT20);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TAX_TYPE, Constants.LIBFPTR_TAX_VAT20);
                     // Set the type of the commodity to SERVICE
-                    FiscalPrinter.setParam(1212, 4);
+                    fiscalPrinter.setParam(1212, 4);
                     // register the position
                     WriteTrace(TraceLevel.Verbose, $"Add new item: {item.ToExtendedString()}");
                     int attemptCount = 0;
                     while (!positionAdded && attemptCount < 3)
                     {
                         attemptCount++;
-                        positionAdded = ResultToBool(FiscalPrinter.registration());
+                        positionAdded = fiscalPrinter.ResultToBool(fiscalPrinter.registration());
                         WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, item added: {positionAdded}");
                     }
                     if (!positionAdded)
@@ -191,7 +190,7 @@ namespace Kaznachey.FiscalDevice
             }
             else
             {
-                WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {FiscalPrinter.errorDescription()}");
+                WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {fiscalPrinter.errorDescription()}");
             }
             return new Result(positionAdded);
         }
@@ -199,26 +198,26 @@ namespace Kaznachey.FiscalDevice
         public Result AddPayment(Payment payment)
         {
             bool paymentAdded = false;
-            if (CurrentTransaction.IsOpen() && OpenConnection())
+            if (CurrentTransaction.IsOpen() && fiscalPrinter.OpenConnection())
             {
                 // Set the payment type to electronic or cash
                 WriteTrace(TraceLevel.Verbose, $"Payment type is {payment.PaymentType}");
                 bool isElectronicPayment = PaymentType.CreditCard.Equals(payment.PaymentType);
                 if (isElectronicPayment)
                 {
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_ELECTRONICALLY);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_ELECTRONICALLY);
                 }
                 else
                 {
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_CASH);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_CASH);
                 }
                 // Amount of payment
-                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_SUM, (double)payment.Amount);
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_SUM, (double)payment.Amount);
                 int attemptCount = 0;
                 while (!paymentAdded && attemptCount < 3)
                 {
                     attemptCount++;
-                    paymentAdded = ResultToBool(FiscalPrinter.payment());
+                    paymentAdded = fiscalPrinter.ResultToBool(fiscalPrinter.payment());
                     WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, payment added: {paymentAdded}");
                 }
                 WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
@@ -233,34 +232,34 @@ namespace Kaznachey.FiscalDevice
             }
             else
             {
-                WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {FiscalPrinter.errorDescription()}");
+                WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {fiscalPrinter.errorDescription()}");
             }
             return new Result(paymentAdded);
         }
 
         private void PrintElectronicReceipt(string electronicReceipt)
         {
-            FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT_WRAP, 1);
+            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT_WRAP, 1);
             foreach (string line in electronicReceipt.Split((char)0x7f))
             {
-                FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, line);
-                FiscalPrinter.printText();
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, line);
+                fiscalPrinter.printText();
             }
         }
 
         public TransactionResult CloseTransaction()
         {
             bool transactionClosed = false;
-            if (CurrentTransaction.IsOpen() && OpenConnection())
+            if (CurrentTransaction.IsOpen() && fiscalPrinter.OpenConnection())
             {
                 int attemptCount = 0;
                 while (!transactionClosed && attemptCount < 3)
                 {
                     attemptCount++;
-                    transactionClosed = ResultToBool(FiscalPrinter.closeReceipt());
+                    transactionClosed = fiscalPrinter.ResultToBool(fiscalPrinter.closeReceipt());
                     WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, transaction closed: {transactionClosed}");
                 }
-                if (transactionClosed && !ResultToBool(FiscalPrinter.checkDocumentClosed()))
+                if (transactionClosed && !fiscalPrinter.ResultToBool(fiscalPrinter.checkDocumentClosed()))
                 {
                     CurrentTransaction.Close();
                 }
@@ -273,42 +272,42 @@ namespace Kaznachey.FiscalDevice
             {
                 WriteTrace(TraceLevel.Error, "There is no open transaction to close.");
             }
-            CloseConnection();
+            fiscalPrinter.CloseConnection();
             return new TransactionResult(transactionClosed, CurrentTransaction.TransactionID, "", new ReceiptElement[0]);
         }
 
         public void Dispose()
         {
             WriteTrace(TraceLevel.Verbose, "Disposal of the fiscal driver");
-            this.FiscalPrinter.destroy();
+            this.fiscalPrinter.destroy();
         }
 
         public Result EndOfDay()
         {
             bool shiftClosed = false;
-            if (OpenConnection())
+            if (fiscalPrinter.OpenConnection())
             {
-                shiftClosed = FiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
+                shiftClosed = fiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
                 WriteTrace(TraceLevel.Verbose, $"Shift is not opened: {shiftClosed}");
                 if (!shiftClosed)
                     {
                     // Set param to print Z-report
-                    FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
                     // Print report
                     int attemptCount = 0;
                     while (!shiftClosed && attemptCount < 3)
                     {
                         attemptCount++;
-                        shiftClosed = ResultToBool(FiscalPrinter.report());
+                        shiftClosed = fiscalPrinter.ResultToBool(fiscalPrinter.report());
                         WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, shift closed: {shiftClosed}");
-                        if (!shiftClosed && FiscalPrinter.errorCode() == 69)
+                        if (!shiftClosed && fiscalPrinter.errorCode() == 69)
                         {
                             this.VoidTransaction();
                         }
                     }
-                    if (!shiftClosed || !ResultToBool(FiscalPrinter.checkDocumentClosed()))
+                    if (!shiftClosed || !fiscalPrinter.ResultToBool(fiscalPrinter.checkDocumentClosed()))
                     {
-                        WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {FiscalPrinter.errorDescription()}");
+                        WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {fiscalPrinter.errorDescription()}");
                         CheckForError();
                     }
                 }
@@ -317,7 +316,7 @@ namespace Kaznachey.FiscalDevice
             {
                 CheckForError();
             }
-            CloseConnection();
+            fiscalPrinter.CloseConnection();
             return new Result(shiftClosed);
         }
 
@@ -333,7 +332,7 @@ namespace Kaznachey.FiscalDevice
         /// <param name="cultureInfo"></param>
         public void SetDisplayLanguage(CultureInfo cultureInfo)
         {
-            this.WriteTrace(TraceLevel.Verbose, $"SetDisplayLanguage - {cultureInfo.EnglishName}");
+            WriteTrace(TraceLevel.Verbose, $"SetDisplayLanguage - {cultureInfo.EnglishName}");
             // Set LangIndex = 1???
         }
 
@@ -342,11 +341,11 @@ namespace Kaznachey.FiscalDevice
             throw new NotImplementedException();
         }
 
-        protected Result VoidTransaction()
+        public Result VoidTransaction()
         {
-            if (OpenConnection() && CurrentTransaction.IsOpen())
+            if (fiscalPrinter.OpenConnection() && CurrentTransaction.IsOpen())
             {
-                if (ResultToBool(FiscalPrinter.cancelReceipt()))
+                if (fiscalPrinter.ResultToBool(fiscalPrinter.cancelReceipt()))
                 {
                     CurrentTransaction.Close();
                 }
@@ -366,50 +365,21 @@ namespace Kaznachey.FiscalDevice
         #endregion
 
         #region Methods
-        private void WriteTrace(TraceLevel traceLevel, string text)
+
+
+        Result IFiscalDevice.VoidTransaction()
+        {
+            WriteTrace(TraceLevel.Error, "Strange void method called");
+            return VoidTransaction();
+        }
+
+        public void WriteTrace(TraceLevel traceLevel, string text)
         {
             string traceText = String.Format(CultureInfo.InvariantCulture, "Kaznachey.FiscalDevice: " + text);
             Trace?.Invoke(this, new TraceEventArgs(traceText, traceLevel));
         }
 
-        private void SetCurrentTime()
-        {
-            WriteTrace(TraceLevel.Verbose, $"Setting date and time: {DateTime.Now}");
-            FiscalPrinter.setParam(Constants.LIBFPTR_PARAM_DATE_TIME, DateTime.Now);
-        }
-
-        private StateInfo CheckState()
-        {
-            StateInfo deviceState;
-            bool fiscalDeviceReady = false;
-            //bool isPaperNearEnd;
-            SkiDataErrorCode sdErrorCode = SkiDataErrorCode.Ok;
-            string errorDescription = "Todo bien";
-            if (OpenConnection())
-            {
-                fiscalDeviceReady = ResultToBool(FiscalPrinter.beep());
-                if (FiscalPrinter.getParamBool(Constants.LIBFPTR_PARAM_PAPER_NEAR_END))
-                {
-                    this.IrregularityDetected?.Invoke(this, new IrregularityDetectedEventArgs("Заканчивается бумага", SkiDataIrregularityCode.FiscalDeviceWarning));
-                }
-                CloseConnection();
-            }
-            if (fiscalDeviceReady)
-            {
-                if (hasError) // || hasWarning)
-                {
-                    ClearError(fiscalDeviceReady);
-                }
-                deviceState = new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
-            }
-            else
-            {
-                deviceState = CheckForError();
-            }
-            return deviceState;
-        }
-
-        private void ClearError(bool fiscalDeviceReady)
+        public void ClearError(bool fiscalDeviceReady)
         {
             this.ErrorCleared?.Invoke(this, new ErrorClearedEventArgs(SkiDataErrorCode.Ok, fiscalDeviceReady));
             this.IrregularityDetected?.Invoke(this, new IrregularityDetectedEventArgs("Ok", SkiDataIrregularityCode.Ok));
@@ -421,10 +391,10 @@ namespace Kaznachey.FiscalDevice
             //}
         }
 
-        protected StateInfo CheckForError()
+        public StateInfo CheckForError()
         {
-            int errorCode = FiscalPrinter.errorCode();
-            string errorDescription = FiscalPrinter.errorDescription();
+            int errorCode = fiscalPrinter.errorCode();
+            string errorDescription = fiscalPrinter.errorDescription();
             WriteTrace(TraceLevel.Error, $"Fiscal device error: {errorCode}: {errorDescription}");
             SkiDataErrorCode sdErrorCode = SkiDataErrorCode.Ok;
             bool fiscalDeviceReady = true;
@@ -478,26 +448,6 @@ namespace Kaznachey.FiscalDevice
             //}
             hasError = !fiscalDeviceReady;
             return new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
-        }
-
-        protected bool OpenConnection()
-        {
-            if (!FiscalPrinter.isOpened())
-            {
-                FiscalPrinter.open();
-            }
-            bool isOpened = FiscalPrinter.isOpened();
-            WriteTrace(TraceLevel.Verbose, $"Connection to the fiscal device is open: {isOpened}");
-            return isOpened;
-        }
-
-        protected void CloseConnection()
-        {
-            if (FiscalPrinter.isOpened())
-            {
-                FiscalPrinter.close();
-            }
-            WriteTrace(TraceLevel.Verbose, $"Connection to the fiscal device is closed: {!FiscalPrinter.isOpened()}");
         }
         #endregion
     }
