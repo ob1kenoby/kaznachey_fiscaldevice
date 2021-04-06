@@ -174,21 +174,7 @@ namespace Kaznachey.FiscalDevice
             bool transactionClosed = false;
             if (CurrentTransaction.IsOpen() && fiscalPrinter.OpenConnection())
             {
-                int attemptCount = 0;
-                while (!transactionClosed && attemptCount < 3)
-                {
-                    attemptCount++;
-                    transactionClosed = fiscalPrinter.ResultToBool(fiscalPrinter.closeReceipt());
-                    WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, transaction closed: {transactionClosed}");
-                }
-                if (transactionClosed && !fiscalPrinter.ResultToBool(fiscalPrinter.checkDocumentClosed()))
-                {
-                    CurrentTransaction.Close();
-                }
-                else
-                {
-                    CheckError();
-                }
+               
             }
             else
             {
