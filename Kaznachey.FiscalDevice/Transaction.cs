@@ -154,17 +154,18 @@ namespace Kaznachey.FiscalDevice
                         }
                         // Amount of payment
                         fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_SUM, (double)payment.Amount);
-                        int attemptCount = 0;
+                        bool paymentAdded = false;
+                        attemptCount = 0;
                         while (!paymentAdded && attemptCount < 3)
                         {
                             attemptCount++;
                             paymentAdded = fiscalPrinter.ResultToBool(fiscalPrinter.payment());
-                            WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, payment added: {paymentAdded}");
+                            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, payment added: {paymentAdded}");
                         }
-                        WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
+                        kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
                         if (!paymentAdded)
                         {
-                            CheckError();
+                            kaznacheyDevice.CheckError();
                         }
                         if (isElectronicPayment)
                         {
@@ -177,6 +178,16 @@ namespace Kaznachey.FiscalDevice
                     kaznacheyDevice.WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {fiscalPrinter.errorDescription()}");
                     kaznacheyDevice.CheckError();
                 }
+            }
+        }
+
+        private void PrintElectronicReceipt(string electronicReceipt)
+        {
+            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT_WRAP, 1);
+            foreach (string line in electronicReceipt.Split((char)0x7f))
+            {
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, line);
+                fiscalPrinter.printText();
             }
         }
 
