@@ -18,5 +18,6 @@ namespace Kaznachey.FiscalDevice
             this.kaznacheyDevice = _kaznacheyDevice;
             this.fiscalPrinter = _fiscalPrinter;
         }
+
     }
 }

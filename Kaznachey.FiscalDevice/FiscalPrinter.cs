@@ -60,7 +60,7 @@ namespace Kaznachey.FiscalDevice
             }
             else
             {
-                deviceState = kaznacheyDevice.CheckForError();
+                deviceState = kaznacheyDevice.CheckError();
             }
             return deviceState;
         }

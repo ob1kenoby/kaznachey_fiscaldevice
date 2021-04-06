@@ -21,10 +21,11 @@ namespace Kaznachey.FiscalDevice
 
         private KaznacheyDevice kaznacheyDevice;
         private FiscalPrinter fiscalPrinter;
-        private bool _isTransactionOpen = false;
+        private bool isTransactionOpen = true;
         private string transactionID;
-        private List<Item> items = new List<Item>();
         private string tickedID = null;
+        private List<Item> items = new List<Item>();
+        private List<Payment> payments = new List<Payment>();
 
         public Transaction(KaznacheyDevice _kaznacheyDevice, FiscalPrinter _fiscalPrinter, string transactionID)
         {
@@ -35,22 +36,35 @@ namespace Kaznachey.FiscalDevice
 
         public bool IsOpen()
         {
-            return _isTransactionOpen;
+            return isTransactionOpen;
         }
 
-        protected void AddItem(Item item)
+        public void AddItem(Item item)
         {
             if (item is ParkingItem parkingItem)
             {
                 tickedID = parkingItem.TicketId;
             }
+            if (!item.ItemType.Equals(ItemType.RedeemOfCredit))
+            {
+                items.Add(item);
+            }
+            else
+            {
+                kaznacheyDevice.WriteTrace(TraceLevel.Warning, "Attempt to add a credit ticket");
+            }
         }
 
-        protected void PrintReceipt()
+        public void AddPayment(Payment payment)
+        {
+            payments.Add(payment);
+        }
+
+        public void PrintReceipt()
         {
             // Open new fiscal receipt
             int attemptCount = 0;
-            while (!_isTransactionOpen && attemptCount < 3)
+            while (!isTransactionOpen && attemptCount < 3)
             {
                 attemptCount++;
                 kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Open new receipt on a Fiscal Device. Attempt No {attemptCount}");
@@ -61,7 +75,7 @@ namespace Kaznachey.FiscalDevice
                     fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_TYPE, Constants.LIBFPTR_RT_SELL);
                     if (fiscalPrinter.ResultToBool(fiscalPrinter.openReceipt()))
                     {
-                        _isTransactionOpen = true;
+                        isTransactionOpen = true;
                     }
                     else 
                     {
@@ -76,10 +90,11 @@ namespace Kaznachey.FiscalDevice
                         }
                     }
                 }
-                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"New receipt open: {_isTransactionOpen}");
-                if (_isTransactionOpen)
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"New receipt open: {isTransactionOpen}");
+
+                if (isTransactionOpen)
                 {
-                    // Add Items to the receipt
+                    // Print ticket number
                     bool ticketNumberPrinted = false;
                     attemptCount = 0;
                     while (!ticketNumberPrinted && attemptCount < 3)
@@ -93,52 +108,81 @@ namespace Kaznachey.FiscalDevice
                                 kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Ticket ID {tickedID} is printed: {ticketNumberPrinted}");
                         }
                     }
+                    // Add Items to the receipt
                     foreach (var item in items)
                     {
                         bool positionAdded = false;
-                        if (!item.ItemType.Equals(ItemType.RedeemOfCredit))
+                        // Name of the position
+                        fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Name);
+                        // Set's the price of 1 item
+                        fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PRICE, (double)item.UnitPrice);
+                        // Set quantity
+                        fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_QUANTITY, (double)item.Quantity);
+                        // Set the VAT to 20%
+                        // TO DO ? Some way to configure VAT
+                        fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TAX_TYPE, Constants.LIBFPTR_TAX_VAT20);
+                        // Set the type of the commodity to SERVICE
+                        fiscalPrinter.setParam(1212, 4);
+                        // register the position
+                        kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Add new item: {item.ToExtendedString()}");
+                        attemptCount = 0;
+                        while (!positionAdded && attemptCount < 3)
                         {
-                            // Name of the position
-                            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Name);
-                            // Set's the price of 1 item
-                            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PRICE, (double)item.UnitPrice);
-                            // Set quantity
-                            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_QUANTITY, (double)item.Quantity);
-                            // Set the VAT to 20%
-                            // TO DO ? Some way to configure VAT
-                            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TAX_TYPE, Constants.LIBFPTR_TAX_VAT20);
-                            // Set the type of the commodity to SERVICE
-                            fiscalPrinter.setParam(1212, 4);
-                            // register the position
-                            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Add new item: {item.ToExtendedString()}");
-                            attemptCount = 0;
-                            while (!positionAdded && attemptCount < 3)
-                            {
-                                attemptCount++;
-                                positionAdded = fiscalPrinter.ResultToBool(fiscalPrinter.registration());
-                                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, item added: {positionAdded}");
-                            }
-                            if (!positionAdded)
-                            {
-                                kaznacheyDevice.CheckForError();
-                            }
+                            attemptCount++;
+                            positionAdded = fiscalPrinter.ResultToBool(fiscalPrinter.registration());
+                            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, item added: {positionAdded}");
+                        }
+                        if (!positionAdded)
+                        {
+                            kaznacheyDevice.CheckError();
+                        }
+                    }
+
+                    // Add Payments to the receipt
+                    foreach (var payment in payments)
+                    {
+                        // Set the payment type to electronic or cash
+                        kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Payment type is {payment.PaymentType}");
+                        bool isElectronicPayment = PaymentType.CreditCard.Equals(payment.PaymentType);
+                        if (isElectronicPayment)
+                        {
+                            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_ELECTRONICALLY);
                         }
                         else
                         {
-                            kaznacheyDevice.WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {fiscalPrinter.errorDescription()}");
+                            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_CASH);
+                        }
+                        // Amount of payment
+                        fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_SUM, (double)payment.Amount);
+                        int attemptCount = 0;
+                        while (!paymentAdded && attemptCount < 3)
+                        {
+                            attemptCount++;
+                            paymentAdded = fiscalPrinter.ResultToBool(fiscalPrinter.payment());
+                            WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, payment added: {paymentAdded}");
+                        }
+                        WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
+                        if (!paymentAdded)
+                        {
+                            CheckError();
+                        }
+                        if (isElectronicPayment)
+                        {
+                            PrintElectronicReceipt(payment.Description);
                         }
                     }
                 }
                 else
                 {
-                    kaznacheyDevice.CheckForError();
+                    kaznacheyDevice.WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {fiscalPrinter.errorDescription()}");
+                    kaznacheyDevice.CheckError();
                 }
             }
         }
 
         public void Close()
         {
-            _isTransactionOpen = false;
+            isTransactionOpen = false;
         }
     }
 }
