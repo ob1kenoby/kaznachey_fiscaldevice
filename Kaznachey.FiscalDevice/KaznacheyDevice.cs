@@ -362,17 +362,15 @@ namespace Kaznachey.FiscalDevice
             WriteTrace(TraceLevel.Error, "Used IFiscalDevice.CloseTransaction()!!!");
             return new Result(CloseTransaction().MethodSuccessful);
         }
-        #endregion
-
-        #region Methods
-
 
         Result IFiscalDevice.VoidTransaction()
         {
-            WriteTrace(TraceLevel.Error, "Strange void method called");
+            WriteTrace(TraceLevel.Error, "Used IFiscalDevice.VoidTransaction()!!!");
             return VoidTransaction();
         }
+        #endregion
 
+        #region Methods
         public void WriteTrace(TraceLevel traceLevel, string text)
         {
             string traceText = String.Format(CultureInfo.InvariantCulture, "Kaznachey.FiscalDevice: " + text);
