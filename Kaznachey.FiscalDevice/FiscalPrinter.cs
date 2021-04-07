@@ -75,29 +75,24 @@ namespace Kaznachey.FiscalDevice
             bool shiftClosed = false;
             if (OpenConnection())
             {
-                shiftClosed = fiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
-                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Shift is not opened: {shiftClosed}");
-                if (!shiftClosed)
+                // shiftClosed = fiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
+                // kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Shift is not opened: {shiftClosed}");
+                // Set param to print Z-report
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
+                // Print report
+                int attemptCount = 0;
+                while (!shiftClosed && attemptCount < 3)
                 {
-                    // Set param to print Z-report
-                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
-                    // Print report
-                    int attemptCount = 0;
-                    while (!shiftClosed && attemptCount < 3)
-                    {
-                        attemptCount++;
-                        shiftClosed = ResultToBool(fiscalPrinter.report());
-                        kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, shift closed: {shiftClosed}");
-                        if (!shiftClosed && fiscalPrinter.errorCode() == 69)
-                        {
-                            kaznacheyDevice.VoidTransaction();
-                        }
-                    }
-                    if (!shiftClosed || !ResultToBool(fiscalPrinter.checkDocumentClosed()))
-                    {
-                        kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {fiscalPrinter.errorDescription()}");
-                        kaznacheyDevice.CheckError();
-                    }
+                    attemptCount++;
+                    shiftClosed = ResultToBool(fiscalPrinter.report());
+                    kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, shift closed: {shiftClosed}");
+                    if (!shiftClosed && fiscalPrinter.errorCode() == 69)
+                        CancelReceipt();
+                }
+                if (!shiftClosed || !ResultToBool(fiscalPrinter.checkDocumentClosed()))
+                {
+                    kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {fiscalPrinter.errorDescription()}");
+                    kaznacheyDevice.CheckError();
                 }
             }
             else
@@ -118,6 +113,19 @@ namespace Kaznachey.FiscalDevice
                     CurrentTransaction.Close();
                 CloseConnection();
             }
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"CancelReceipt: {transactionClosed}");
+            return transactionClosed;
+        }
+
+        public bool CancelReceipt()
+        {
+            bool transactionClosed = false;
+            if (OpenConnection())
+            {
+                transactionClosed = ResultToBool(fiscalPrinter.cancelReceipt());
+                CloseConnection();
+            }
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"CancelReceipt: {transactionClosed}");
             return transactionClosed;
         }
 
@@ -140,14 +148,16 @@ namespace Kaznachey.FiscalDevice
                     }
                     else
                     {
-                        kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error opening the receipt: {fiscalPrinter.errorDescription()}");
-                        if (fiscalPrinter.errorCode() == 68)
+                        int errorCode = fiscalPrinter.errorCode();
+                        string errorDescription = fiscalPrinter.errorDescription();
+                        kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error opening the receipt: Error {errorCode}: {errorDescription}");
+                        if (errorCode == 68)
                         {
-                            kaznacheyDevice.EndOfDay();
+                            CloseShift();
                         }
-                        else if (fiscalPrinter.errorCode() == 69)
+                        else if (errorCode == 69)
                         {
-                            kaznacheyDevice.VoidTransaction();
+                            CancelReceipt();
                         }
                     }
                 }
