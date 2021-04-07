@@ -148,39 +148,7 @@ namespace Kaznachey.FiscalDevice
 
         public Result EndOfDay()
         {
-            bool shiftClosed = false;
-            if (fiscalPrinter.OpenConnection())
-            {
-                shiftClosed = fiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
-                WriteTrace(TraceLevel.Verbose, $"Shift is not opened: {shiftClosed}");
-                if (!shiftClosed)
-                    {
-                    // Set param to print Z-report
-                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
-                    // Print report
-                    int attemptCount = 0;
-                    while (!shiftClosed && attemptCount < 3)
-                    {
-                        attemptCount++;
-                        shiftClosed = fiscalPrinter.ResultToBool(fiscalPrinter.report());
-                        WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, shift closed: {shiftClosed}");
-                        if (!shiftClosed && fiscalPrinter.errorCode() == 69)
-                        {
-                            this.VoidTransaction();
-                        }
-                    }
-                    if (!shiftClosed || !fiscalPrinter.ResultToBool(fiscalPrinter.checkDocumentClosed()))
-                    {
-                        WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {fiscalPrinter.errorDescription()}");
-                        CheckError();
-                    }
-                }
-            }
-            else
-            {
-                CheckError();
-            }
-            fiscalPrinter.CloseConnection();
+            bool shiftClosed = fiscalPrinter.CloseShift();
             return new Result(shiftClosed);
         }
 
@@ -207,14 +175,7 @@ namespace Kaznachey.FiscalDevice
 
         public Result VoidTransaction()
         {
-            bool transactionClosed = false;
-            if (fiscalPrinter.OpenConnection())
-            {
-                transactionClosed = fiscalPrinter.ResultToBool(fiscalPrinter.cancelReceipt());
-                if (CurrentTransaction != null)
-                    CurrentTransaction.Close();
-                fiscalPrinter.CloseConnection();
-            }
+            bool transactionClosed = fiscalPrinter.CancelReceipt(CurrentTransaction);
             return new Result(transactionClosed);
         }
 

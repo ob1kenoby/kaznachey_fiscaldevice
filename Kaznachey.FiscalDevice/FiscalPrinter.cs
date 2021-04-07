@@ -70,6 +70,211 @@ namespace Kaznachey.FiscalDevice
             }
         }
 
+        public bool CloseShift()
+        {
+            bool shiftClosed = false;
+            if (OpenConnection())
+            {
+                shiftClosed = fiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Shift is not opened: {shiftClosed}");
+                if (!shiftClosed)
+                {
+                    // Set param to print Z-report
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
+                    // Print report
+                    int attemptCount = 0;
+                    while (!shiftClosed && attemptCount < 3)
+                    {
+                        attemptCount++;
+                        shiftClosed = ResultToBool(fiscalPrinter.report());
+                        kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, shift closed: {shiftClosed}");
+                        if (!shiftClosed && fiscalPrinter.errorCode() == 69)
+                        {
+                            kaznacheyDevice.VoidTransaction();
+                        }
+                    }
+                    if (!shiftClosed || !ResultToBool(fiscalPrinter.checkDocumentClosed()))
+                    {
+                        kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {fiscalPrinter.errorDescription()}");
+                        kaznacheyDevice.CheckError();
+                    }
+                }
+            }
+            else
+            {
+                kaznacheyDevice.CheckError();
+            }
+            CloseConnection();
+            return shiftClosed;
+        }
+
+        public bool CancelReceipt(Transaction CurrentTransaction)
+        {
+            bool transactionClosed = false;
+            if (OpenConnection())
+            {
+                transactionClosed = ResultToBool(fiscalPrinter.cancelReceipt());
+                if (CurrentTransaction != null)
+                    CurrentTransaction.Close();
+                CloseConnection();
+            }
+            return transactionClosed;
+        }
+
+        public bool OpenReceipt()
+        {
+            bool receiptOpen = false;
+            int attemptCount = 0;
+            while (!receiptOpen && attemptCount < 3)
+            {
+                attemptCount++;
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Open new receipt on a Fiscal Device. Attempt No {attemptCount}");
+                if (OpenConnection())
+                {
+                    // Print the receipt on the receipt printer (not electronic)
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_ELECTRONICALLY, false);
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_RECEIPT_TYPE, Constants.LIBFPTR_RT_SELL);
+                    if (ResultToBool(fiscalPrinter.openReceipt()))
+                    {
+                        receiptOpen = true;
+                    }
+                    else
+                    {
+                        kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error opening the receipt: {fiscalPrinter.errorDescription()}");
+                        if (fiscalPrinter.errorCode() == 68)
+                        {
+                            kaznacheyDevice.EndOfDay();
+                        }
+                        else if (fiscalPrinter.errorCode() == 69)
+                        {
+                            kaznacheyDevice.VoidTransaction();
+                        }
+                    }
+                }
+            }
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"New receipt open: {receiptOpen}");
+            return receiptOpen;
+        }
+
+        public bool AddPositions(List<Item> items)
+        {
+            bool positionsAdded = true;
+            // Add Items to the receipt
+            foreach (var item in items)
+            {
+                bool positionAdded = false;
+                // Name of the position
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_COMMODITY_NAME, item.Name);
+                // Set's the price of 1 item
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PRICE, (double)item.UnitPrice);
+                // Set quantity
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_QUANTITY, (double)item.Quantity);
+                // Set the VAT to 20%
+                // TO DO ? Some way to configure VAT
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TAX_TYPE, Constants.LIBFPTR_TAX_VAT20);
+                // Set the type of the commodity to SERVICE
+                fiscalPrinter.setParam(1212, 4);
+                // register the position
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Add new item: {item.ToExtendedString()}");
+                int attemptCount = 0;
+                while (!positionAdded && attemptCount < 3)
+                {
+                    attemptCount++;
+                    positionAdded = ResultToBool(fiscalPrinter.registration());
+                    kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, item added: {positionAdded}");
+                }
+                if (!positionAdded)
+                {
+                    kaznacheyDevice.CheckError();
+                    positionsAdded = false;
+                }
+            }
+            return positionsAdded;
+        }
+
+        public bool AddPayments(List<Payment> payments)
+        {
+            bool paymentsAdded = true;
+            foreach (var payment in payments)
+            {
+                // Set the payment type to electronic or cash
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Payment type is {payment.PaymentType}");
+                bool isElectronicPayment = PaymentType.CreditCard.Equals(payment.PaymentType);
+                if (isElectronicPayment)
+                {
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_ELECTRONICALLY);
+                }
+                else
+                {
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_TYPE, Constants.LIBFPTR_PT_CASH);
+                }
+                // Amount of payment
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_PAYMENT_SUM, (double)payment.Amount);
+                bool paymentAdded = false;
+                int attemptCount = 0;
+                while (!paymentAdded && attemptCount < 3)
+                {
+                    attemptCount++;
+                    paymentAdded = ResultToBool(fiscalPrinter.payment());
+                    kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, payment added: {paymentAdded}");
+                }
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
+                if (!paymentAdded)
+                {
+                    kaznacheyDevice.CheckError();
+                    paymentsAdded = false;
+                }
+                if (isElectronicPayment)
+                {
+                    PrintElectronicReceipt(payment.Description);
+                }
+            }
+            return paymentsAdded;
+        }
+
+        public bool CloseReceipt(Transaction currentTransaction)
+        {
+            bool transactionClosed = false;
+            int attemptCount = 0;
+            while (!transactionClosed && attemptCount < 3)
+            {
+                attemptCount++;
+                transactionClosed = ResultToBool(fiscalPrinter.closeReceipt());
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, transaction closed: {transactionClosed}");
+            }
+            if (transactionClosed && !ResultToBool(fiscalPrinter.checkDocumentClosed()))
+            {
+                currentTransaction.Close();
+            }
+            else
+            {
+                kaznacheyDevice.WriteTrace(TraceLevel.Error, "Unable to close the receipt");
+                kaznacheyDevice.CheckError();
+            }
+            return transactionClosed;
+        }
+
+        public void PrintTicketNumber(string ticketID)
+        {
+            if (ticketID != null)
+            {
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, $"Номер билета: {ticketID}");
+                bool ticketNumberPrinted = ResultToBool(fiscalPrinter.printText());
+                if (ticketNumberPrinted)
+                    kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Ticket ID {ticketID} is printed: {ticketNumberPrinted}");
+            }
+        }
+
+        private void PrintElectronicReceipt(string electronicReceipt)
+        {
+            fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT_WRAP, 1);
+            foreach (string line in electronicReceipt.Split((char)0x7f))
+            {
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_TEXT, line);
+                fiscalPrinter.printText();
+            }
+        }
+
         public bool ResultToBool(int result)
         {
             return result >= 0;
