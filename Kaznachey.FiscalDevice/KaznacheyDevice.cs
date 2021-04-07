@@ -130,7 +130,7 @@ namespace Kaznachey.FiscalDevice
             bool transactionClosed = false;
             if (CurrentTransaction.IsOpen())
             {
-                CurrentTransaction.PrintReceipt();
+                transactionClosed = CurrentTransaction.PrintReceipt();
             }
             else
             {

@@ -60,7 +60,7 @@ namespace Kaznachey.FiscalDevice
             payments.Add(payment);
         }
 
-        public void PrintReceipt()
+        public bool PrintReceipt()
         {
             bool receiptOpen = fiscalPrinter.OpenReceipt();
             bool itemsAdded;
@@ -87,6 +87,7 @@ namespace Kaznachey.FiscalDevice
                 fiscalPrinter.CheckState();
             }
             fiscalPrinter.CloseConnection();
+            return receiptClosed;
         }
 
         public void Close()

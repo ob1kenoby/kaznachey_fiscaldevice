@@ -254,7 +254,7 @@ namespace Kaznachey.FiscalDevice
                 transactionClosed = ResultToBool(fiscalPrinter.closeReceipt());
                 kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, transaction closed: {transactionClosed}");
             }
-            if (transactionClosed && !ResultToBool(fiscalPrinter.checkDocumentClosed()))
+            if (transactionClosed && ResultToBool(fiscalPrinter.checkDocumentClosed()))
             {
                 currentTransaction.Close();
             }
