@@ -16,15 +16,22 @@ namespace Kaznachey.FiscalDevice
             get { return fiscalDeviceReady; }
         }
 
-        private KaznacheyDevice kaznacheyDevice;
-        private Fptr fiscalPrinter;
+        private readonly KaznacheyDevice kaznacheyDevice;
+        private readonly Fptr fiscalPrinter;
+        private readonly List<Error> currentErrors;
         private bool fiscalDeviceReady;
+        private bool hasError;
+        private bool paperLowWarning;
 
         public FiscalPrinter(KaznacheyDevice _kaznacheyDevice, string[] IPSettings)
         {
+            this.currentErrors = new List<Error>();
             this.kaznacheyDevice = _kaznacheyDevice;
-            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"An instance of the FiscalPrinter class is being instantiated (new fiscal device).");
+            this.kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"An instance of the FiscalPrinter class is being instantiated (new fiscal device).");
             this.fiscalPrinter = new Fptr();
+            this.fiscalDeviceReady = true;
+            this.hasError = false;
+            this.paperLowWarning = false;
 
             kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Setting the model of the fiscal printer.");
             // Sets model of the printer to Kaznachey
@@ -47,7 +54,6 @@ namespace Kaznachey.FiscalDevice
                 $"{fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
 
             // Test the connection
-            fiscalDeviceReady = false;
             if (OpenConnection())
             {
                 // Set the Cashier.
@@ -59,15 +65,9 @@ namespace Kaznachey.FiscalDevice
                 // TO DO: Get that from the settings file.
                 fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
                 SetCurrentTime();
-                fiscalDeviceReady = ResultToBool(fiscalPrinter.beep());
             }
             CloseConnection();
-            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Initialisation succesfull: {fiscalDeviceReady}");
-
-            if (!fiscalDeviceReady)
-            {
-                kaznacheyDevice.CheckError();
-            }
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Initialisation done");
         }
 
         public bool CloseShift()
@@ -297,35 +297,6 @@ namespace Kaznachey.FiscalDevice
             fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_DATE_TIME, DateTime.Now);
         }
 
-        public StateInfo CheckState()
-        {
-            StateInfo deviceState;
-            bool fiscalDeviceReady = false;
-            //bool isPaperNearEnd;
-            SkiDataErrorCode sdErrorCode = SkiDataErrorCode.Ok;
-            string errorDescription = "Todo bien";
-            if (OpenConnection())
-            {
-                fiscalDeviceReady = ResultToBool(fiscalPrinter.beep());
-                if (fiscalPrinter.getParamBool(Constants.LIBFPTR_PARAM_PAPER_NEAR_END))
-                {
-                    // TO DO ЗАКАНЧИВАТЕСЯ БУМАГА
-                    //this.IrregularityDetected?.Invoke(this, new IrregularityDetectedEventArgs("Заканчивается бумага", SkiDataIrregularityCode.FiscalDeviceWarning));
-                }
-                CloseConnection();
-            }
-            if (fiscalDeviceReady)
-            {
-                kaznacheyDevice.ClearError(fiscalDeviceReady);
-                deviceState = new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
-            }
-            else
-            {
-                deviceState = kaznacheyDevice.CheckError();
-            }
-            return deviceState;
-        }
-
         public bool OpenConnection()
         {
             if (!fiscalPrinter.isOpened())
@@ -344,6 +315,104 @@ namespace Kaznachey.FiscalDevice
                 fiscalPrinter.close();
             }
             kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Connection to the fiscal device is closed: {!fiscalPrinter.isOpened()}");
+        }
+
+        public StateInfo CheckState()
+        {
+            bool paperNearEnd = false;
+            if (OpenConnection())
+            {
+                paperNearEnd = fiscalPrinter.getParamBool(Constants.LIBFPTR_PARAM_PAPER_NEAR_END);
+                kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Test connection to printer: {ResultToBool(fiscalPrinter.beep())}");
+                CloseConnection();
+            }
+            int errorCode = fiscalPrinter.errorCode();
+            string errorDescription = fiscalPrinter.errorDescription();
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Fiscal device state: {errorCode}: {errorDescription}");
+
+            StateInfo deviceState = CheckError(errorCode, errorDescription);
+
+            if (paperNearEnd && !paperLowWarning)
+            {
+                kaznacheyDevice.OnIrregularityDetected(new IrregularityDetectedEventArgs("Заканчивается бумага", SkiDataIrregularityCode.FiscalDeviceWarning));
+                paperLowWarning = true;
+            }
+            if (!paperNearEnd && paperLowWarning)
+            {
+                kaznacheyDevice.OnIrregularityDetected(new IrregularityDetectedEventArgs("Бумаги достаточно", SkiDataIrregularityCode.Ok));
+                paperLowWarning = false;
+            }
+            return deviceState;
+        }
+
+        public StateInfo CheckError(int errorCode, string errorDescription)
+        {
+            SkiDataErrorCode sdErrorCode;
+            switch (errorCode)
+            {
+                case 0:     // 000 - Ошибок нет
+                    sdErrorCode = SkiDataErrorCode.Ok;
+                    fiscalDeviceReady = true;
+                    break;
+                // Errors communicating with the device
+                case 1:     // 001 - LIBFPTR_ERROR_CONNECTION_DISABLED - Соединение не установлено
+                case 2:     // 002 - LIBFPTR_ERROR_NO_CONNECTION - Нет связи
+                case 3:     // 003 - LIBFPTR_ERROR_PORT_BUSY - Порт занят
+                case 4:     // 004 - LIBFPTR_ERROR_PORT_NOT_AVAILABLE - Порт недоступен
+                    sdErrorCode = SkiDataErrorCode.CommunicationError;
+                    fiscalDeviceReady = false;
+                    break;
+                // Internal errors that prevents device from working
+                case 5:     // 005 - LIBFPTR_ERROR_INCORRECT_DATA - Некорректные данные от устройства
+                case 6:     // 006 - LIBFPTR_ERROR_INTERNAL - Внутренняя ошибка библиотеки
+                case 8:     // 008 - LIBFPTR_ERROR_NO_REQUIRED_PARAM - Не найден обязательный параметр
+                case 9:     // 009 - LIBFPTR_ERROR_INVALID_SETTINGS - Некорректные настройки
+                case 10:    // 010 - LIBFPTR_ERROR_NOT_CONFIGURED - Драйвер не настроен
+                case 14:    // 014 - LIBFPTR_ERROR_NOT_LOADED - Не удалось загрузить библиотеку 
+                    sdErrorCode = SkiDataErrorCode.ConfigurationError;
+                    fiscalDeviceReady = false;
+                    break;
+                case 44:    // 044 - LIBFPTR_ERROR_NO_PAPER - Нет бумаги
+                    sdErrorCode = SkiDataErrorCode.OutOfPaper;
+                    fiscalDeviceReady = false;
+                    break;
+                case 45:    // 045 - LIBFPTR_ERROR_COVER_OPENED - Открыта крышка
+                case 46:    // 046 - LIBFPTR_ERROR_PRINTER_FAULT - Нет связи с принтером чеков
+                case 47:    // 047 - LIBFPTR_ERROR_MECHANICAL_FAULT - Механическая ошибка печатающего устройства
+                    sdErrorCode = SkiDataErrorCode.DeviceError;
+                    fiscalDeviceReady = false;
+                    break;
+                // Some other errors that I don't yet know how to handle or that does not prevent the device from working
+                case 7:     // 007 - LIBFPTR_ERROR_UNSUPPORTED_CAST - Неподдерживаемое преобразование типа параметра
+                case 11:    // 011 - LIBFPTR_ERROR_NOT_SUPPORTED - Не поддерживается в данной версии (драйвера или ККТ)
+                case 12:    // 012 - LIBFPTR_ERROR_INVALID_MODE - Не поддерживается в данном режиме
+                case 13:    // 013 - LIBFPTR_ERROR_INVALID_PARAM - Нeкорректное значение параметра
+                case 15:    // 015 - LIBFPTR_ERROR_UNKNOWN - Неизвестная ошибка -- STOPED HERE
+                case 68:    // 068 - LIBFPTR_ERROR_SHIFT_EXPIRED - Смена превысила 24 часа
+                case 69:    // 069 - LIBFPTR_ERROR_DENIED_IN_SELL_RECEIPT - Открыт чек продажи – операция невозможна
+                default:
+                    sdErrorCode = SkiDataErrorCode.OtherWarning;
+                    fiscalDeviceReady = true;
+                    break;
+            }
+            if (errorCode == 0 && hasError)
+            {
+                foreach (Error error in currentErrors)
+                {
+                    kaznacheyDevice.OnErrorCleared(new ErrorClearedEventArgs(error.ErrorCode, fiscalDeviceReady));
+                }
+                currentErrors.Clear();
+                hasError = false;
+            }
+            if (errorCode != 0)
+            {
+                Error error = new Error(sdErrorCode);
+                currentErrors.Add(error);
+                kaznacheyDevice.OnErrorOccured(new ErrorOccurredEventArgs(errorDescription, error.ErrorCode, fiscalDeviceReady));
+                if (!hasError)
+                    hasError = true;
+            }
+            return new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
         }
     }
 }

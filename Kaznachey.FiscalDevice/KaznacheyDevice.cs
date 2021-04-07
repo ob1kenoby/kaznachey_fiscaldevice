@@ -40,7 +40,6 @@ namespace Kaznachey.FiscalDevice
         #region Properties
         private FiscalPrinter fiscalPrinter;
         private Transaction CurrentTransaction;
-        private ErrorHandler errorHandler;
         private string _deviceID;
         private string _name;
         private readonly FiscalDeviceCapabilities fiscalDeviceCapabilities;
@@ -201,11 +200,13 @@ namespace Kaznachey.FiscalDevice
 
         public void OnErrorOccured(ErrorOccurredEventArgs args)
         {
+            WriteTrace(TraceLevel.Error, $"Error Occured: {args.ErrorCode}, {args.ErrorMessage}");
             ErrorOccurred?.Invoke(this, args);
         }
 
         public void OnErrorCleared(ErrorClearedEventArgs args)
         {
+            WriteTrace(TraceLevel.Error, $"Error Cleared: {args.ErrorCode}");
             ErrorCleared?.Invoke(this, args);
         }
 
