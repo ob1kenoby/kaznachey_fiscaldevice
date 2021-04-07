@@ -93,7 +93,7 @@ namespace Kaznachey.FiscalDevice
         {
             bool receiptOpen = false;
             int attemptCount = 0;
-            while (!isTransactionOpen && attemptCount < 3)
+            while (!receiptOpen && attemptCount < 3)
             {
                 attemptCount++;
                 kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Open new receipt on a Fiscal Device. Attempt No {attemptCount}");
