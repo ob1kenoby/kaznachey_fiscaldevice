@@ -44,7 +44,6 @@ namespace Kaznachey.FiscalDevice
         private string _deviceID;
         private string _name;
         private readonly FiscalDeviceCapabilities fiscalDeviceCapabilities;
-        private bool hasWarning = false;
         #endregion
 
         #region Events
@@ -70,62 +69,17 @@ namespace Kaznachey.FiscalDevice
         #region SDInterfaceMethods
         public Result Install(FiscalDeviceConfiguration configuration)
         {
-            ClearError(true);
-
-            WriteTrace(TraceLevel.Verbose, $"An instance of the Fptr class is being instantiated (new fiscal device).");
-            //The ATOL v10 Library should be @ OEM\FDI folder
-            this.fiscalPrinter = new FiscalPrinter(this);
-            this.errorHandler = new ErrorHandler(this, fiscalPrinter);
-
-            WriteTrace(TraceLevel.Verbose, $"Setting the model of the fiscal printer.");
-            // Sets model of the printer to Kaznachey
-            // TO DO: Make config file with the ability to select any ATOL printer
-            string fiscalModel = Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString();
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, fiscalModel);
-            WriteTrace(TraceLevel.Verbose, $"The model of the fiscal printer is set to {fiscalModel}.");
-
-            // Connection via Ethernet
-            // TO DO Get type of connection from FiscalDeviceConfiguration
-            string connection = Constants.LIBFPTR_PORT_TCPIP.ToString();
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, connection);
-            WriteTrace(TraceLevel.Verbose, $"Installing Fiscal Device {fiscalModel} via {connection}.");
-
+            // ClearError(true);
             this.DeviceId = configuration.DeviceId;
             this.Name = configuration.DeviceName;
             WriteTrace(TraceLevel.Verbose, $"Device ID: {DeviceId}, Device name: {Name}");
 
-            // Sets IP address and port of fiscal device
-            // If adding serial connection - move to separate method
-            string[] IPSettings = configuration.CommunicationChannel.Split(':');
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS, IPSettings[0]);
-            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPPORT, IPSettings[1]);
-            fiscalPrinter.applySingleSettings();
-            WriteTrace(TraceLevel.Verbose, $"Connection Settings: {fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS)}:" +
-                $"{fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
+            WriteTrace(TraceLevel.Verbose, $"An instance of the FiscalPrinter class is being instantiated (new fiscal device).");
+            //The ATOL v10 Library should be @ OEM\FDI folder
+            this.fiscalPrinter = new FiscalPrinter(this, configuration.CommunicationChannel.Split(':'));
+            // this.errorHandler = new ErrorHandler(this, fiscalPrinter);
 
-            // Test the connection
-            bool result = false;
-            if (fiscalPrinter.OpenConnection())
-            {
-                // Set the Cashier.
-                // TODO: Get cashiers name from the settings and set the parameter to fiscal device
-                // Enable it only if it's a desktop printer
-                // FiscalPrinter.setParam(1021, "Иванов Иван");
-                // FiscalPrinter.setParam(1203, "123456789047");
-                // Do not print receipts when opening the shift.
-                // TO DO: Get that from the settings file.
-                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
-                fiscalPrinter.SetCurrentTime();
-                result = fiscalPrinter.ResultToBool(fiscalPrinter.beep());
-            }
-            fiscalPrinter.CloseConnection();
-            WriteTrace(TraceLevel.Verbose, $"Initialisation succesfull: {result}");
-
-            if (!result)
-            {
-                CheckError();
-            }
-            return new Result(result);
+            return new Result(fiscalPrinter.FiscalDeviceReady);
         }
 
         public Result OpenTransaction(TransactionData transactionData)
@@ -180,7 +134,6 @@ namespace Kaznachey.FiscalDevice
             {
                 WriteTrace(TraceLevel.Error, "There is no open transaction to close.");
             }
-            fiscalPrinter.CloseConnection();
             return new TransactionResult(transactionClosed, CurrentTransaction.TransactionID, "", new ReceiptElement[0]);
         }
 

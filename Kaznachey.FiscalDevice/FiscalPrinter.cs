@@ -11,14 +11,63 @@ namespace Kaznachey.FiscalDevice
 {
     class FiscalPrinter : Fptr
     {
+        public bool FiscalDeviceReady
+        {
+            get { return fiscalDeviceReady; }
+        }
+
         private KaznacheyDevice kaznacheyDevice;
         private Fptr fiscalPrinter;
-        private bool hasError;
+        private bool fiscalDeviceReady;
 
-        public FiscalPrinter(KaznacheyDevice _kaznacheyDevice)
+        public FiscalPrinter(KaznacheyDevice _kaznacheyDevice, string[] IPSettings)
         {
             this.kaznacheyDevice = _kaznacheyDevice;
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"An instance of the FiscalPrinter class is being instantiated (new fiscal device).");
             this.fiscalPrinter = new Fptr();
+
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Setting the model of the fiscal printer.");
+            // Sets model of the printer to Kaznachey
+            // TO DO: Make config file with the ability to select any ATOL printer
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_MODEL, Constants.LIBFPTR_MODEL_KAZNACHEY_FA.ToString());
+            // WriteTrace(TraceLevel.Verbose, $"The model of the fiscal printer is set to {fiscalModel}.");
+
+            // Connection via Ethernet
+            // TO DO Get type of connection from FiscalDeviceConfiguration
+            string connection = Constants.LIBFPTR_PORT_TCPIP.ToString();
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_PORT, connection);
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Installing Fiscal Device via {connection}.");
+
+            // Sets IP address and port of fiscal device
+            // If adding serial connection - move to separate method
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS, IPSettings[0]);
+            fiscalPrinter.setSingleSetting(Constants.LIBFPTR_SETTING_IPPORT, IPSettings[1]);
+            fiscalPrinter.applySingleSettings();
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Connection Settings: {fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPADDRESS)}:" +
+                $"{fiscalPrinter.getSingleSetting(Constants.LIBFPTR_SETTING_IPPORT)}");
+
+            // Test the connection
+            fiscalDeviceReady = false;
+            if (OpenConnection())
+            {
+                // Set the Cashier.
+                // TODO: Get cashiers name from the settings and set the parameter to fiscal device
+                // Enable it only if it's a desktop printer
+                // FiscalPrinter.setParam(1021, "Иванов Иван");
+                // FiscalPrinter.setParam(1203, "123456789047");
+                // Do not print receipts when opening the shift.
+                // TO DO: Get that from the settings file.
+                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
+                SetCurrentTime();
+                fiscalDeviceReady = ResultToBool(fiscalPrinter.beep());
+            }
+            CloseConnection();
+            kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Initialisation succesfull: {fiscalDeviceReady}");
+
+            if (!fiscalDeviceReady)
+            {
+                kaznacheyDevice.CheckError();
+            }
         }
 
         public bool ResultToBool(int result)
@@ -52,10 +101,7 @@ namespace Kaznachey.FiscalDevice
             }
             if (fiscalDeviceReady)
             {
-                if (hasError) // || hasWarning)
-                {
-                    kaznacheyDevice.ClearError(fiscalDeviceReady);
-                }
+                kaznacheyDevice.ClearError(fiscalDeviceReady);
                 deviceState = new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
             }
             else
