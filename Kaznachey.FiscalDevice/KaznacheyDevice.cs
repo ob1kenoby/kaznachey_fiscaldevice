@@ -129,9 +129,9 @@ namespace Kaznachey.FiscalDevice
         public TransactionResult CloseTransaction()
         {
             bool transactionClosed = false;
-            if (CurrentTransaction.IsOpen() && fiscalPrinter.OpenConnection())
+            if (CurrentTransaction.IsOpen())
             {
-               
+                CurrentTransaction.PrintReceipt();
             }
             else
             {
@@ -207,18 +207,15 @@ namespace Kaznachey.FiscalDevice
 
         public Result VoidTransaction()
         {
-            if (fiscalPrinter.OpenConnection() && CurrentTransaction.IsOpen())
+            bool closedTransaction = false;
+            if (fiscalPrinter.OpenConnection())
             {
-                if (fiscalPrinter.ResultToBool(fiscalPrinter.cancelReceipt()))
-                {
+                closedTransaction = fiscalPrinter.ResultToBool(fiscalPrinter.cancelReceipt());
+                if (CurrentTransaction != null)
                     CurrentTransaction.Close();
-                }
-                else
-                {
-                    CheckError();
-                }
+                fiscalPrinter.CloseConnection();
             }
-            return new Result(!CurrentTransaction.IsOpen());
+            return new Result(closedTransaction);
         }
 
         Result IFiscalDevice.CloseTransaction()

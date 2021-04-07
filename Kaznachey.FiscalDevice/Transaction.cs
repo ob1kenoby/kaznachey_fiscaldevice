@@ -62,12 +62,12 @@ namespace Kaznachey.FiscalDevice
 
         public void PrintReceipt()
         {
-            isTransactionOpen = OpenReceipt();
+            bool receiptOpen = OpenReceipt();
             bool itemsAdded;
             bool paymentsAdded = false;
             bool receiptClosed = false;
 
-            if (isTransactionOpen)
+            if (receiptOpen)
             {
                 PrintTicketNumber();
                 itemsAdded = AddPositions();
@@ -219,6 +219,7 @@ namespace Kaznachey.FiscalDevice
                 kaznacheyDevice.WriteTrace(TraceLevel.Error, "Unable to close the receipt");
                 kaznacheyDevice.CheckError();
             }
+            this.isTransactionOpen = !transactionClosed;
             return transactionClosed;
         }
 
