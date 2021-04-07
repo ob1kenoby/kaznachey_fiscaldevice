@@ -83,8 +83,8 @@ namespace Kaznachey.FiscalDevice
             }
             else
             {
-                kaznacheyDevice.WriteTrace(TraceLevel.Error, $"There is no Open Transaction: {fiscalPrinter.errorDescription()}");
-                kaznacheyDevice.CheckError();
+                kaznacheyDevice.WriteTrace(TraceLevel.Error, $"There is no Open Transaction!");
+                fiscalPrinter.CheckState();
             }
             fiscalPrinter.CloseConnection();
         }

@@ -14,14 +14,14 @@ namespace Kaznachey.FiscalDevice
         #region SDInterfaceProperties
         public string DeviceId
         {
-            get { return _deviceID; }
-            set { _deviceID = value; }
+            get { return deviceID; }
+            set { deviceID = value; }
         }
 
         public string Name
         {
-            get { return _name; }
-            set { _name = value; }
+            get { return name; }
+            set { name = value; }
         }
 
         public string ShortName => throw new NotImplementedException();
@@ -40,8 +40,8 @@ namespace Kaznachey.FiscalDevice
         #region Properties
         private FiscalPrinter fiscalPrinter;
         private Transaction CurrentTransaction;
-        private string _deviceID;
-        private string _name;
+        private string deviceID;
+        private string name;
         private readonly FiscalDeviceCapabilities fiscalDeviceCapabilities;
         #endregion
 
@@ -228,75 +228,6 @@ namespace Kaznachey.FiscalDevice
         public void OnTrace(TraceEventArgs args)
         {
             Trace?.Invoke(this, args);
-        }
-
-        public void ClearError(bool fiscalDeviceReady)
-        {
-            //this.ErrorCleared?.Invoke(this, new ErrorClearedEventArgs(SkiDataErrorCode.Ok, fiscalDeviceReady));
-            //this.IrregularityDetected?.Invoke(this, new IrregularityDetectedEventArgs("Ok", SkiDataIrregularityCode.Ok));
-            //if (deviceStateReady != fiscalDeviceReady)
-            //{
-            //    this.DeviceStateChanged?.Invoke(this, new EventArgs());
-            //    deviceStateReady = fiscalDeviceReady;
-            //}
-        }
-
-        public StateInfo CheckError()
-        {
-            int errorCode = fiscalPrinter.errorCode();
-            string errorDescription = fiscalPrinter.errorDescription();
-            WriteTrace(TraceLevel.Error, $"Fiscal device error: {errorCode}: {errorDescription}");
-            SkiDataErrorCode sdErrorCode = SkiDataErrorCode.Ok;
-            bool fiscalDeviceReady = true;
-            switch (errorCode)
-            {
-                // Errors communicating with the device
-                case 1:     // 001 - LIBFPTR_ERROR_CONNECTION_DISABLED - Соединение не установлено
-                case 2:     // 002 - LIBFPTR_ERROR_NO_CONNECTION - Нет связи
-                case 3:     // 003 - LIBFPTR_ERROR_PORT_BUSY - Порт занят
-                case 4:     // 004 - LIBFPTR_ERROR_PORT_NOT_AVAILABLE - Порт недоступен
-                    sdErrorCode = SkiDataErrorCode.CommunicationError;
-                    fiscalDeviceReady = false;
-                    break;
-                // Internal errors that prevents device from working
-                case 5:     // 005 - LIBFPTR_ERROR_INCORRECT_DATA - Некорректные данные от устройства
-                case 6:     // 006 - LIBFPTR_ERROR_INTERNAL - Внутренняя ошибка библиотеки
-                case 8:     // 008 - LIBFPTR_ERROR_NO_REQUIRED_PARAM - Не найден обязательный параметр
-                case 9:     // 009 - LIBFPTR_ERROR_INVALID_SETTINGS - Некорректные настройки
-                case 10:    // 010 - LIBFPTR_ERROR_NOT_CONFIGURED - Драйвер не настроен
-                case 14:    // 014 - LIBFPTR_ERROR_NOT_LOADED - Не удалось загрузить библиотеку 
-                    sdErrorCode = SkiDataErrorCode.ConfigurationError;
-                    fiscalDeviceReady = false;
-                    break;
-                case 44:    // 044 - LIBFPTR_ERROR_NO_PAPER - Нет бумаги
-                    sdErrorCode = SkiDataErrorCode.OutOfPaper;
-                    fiscalDeviceReady = false;
-                    break;
-                case 45:    // 045 - LIBFPTR_ERROR_COVER_OPENED - Открыта крышка
-                case 46:    // 046 - LIBFPTR_ERROR_PRINTER_FAULT - Нет связи с принтером чеков
-                case 47:    // 047 - LIBFPTR_ERROR_MECHANICAL_FAULT - Механическая ошибка печатающего устройства
-                    sdErrorCode = SkiDataErrorCode.DeviceError;
-                    fiscalDeviceReady = false;
-                    break;
-                // Some other errors that I don't yet know how to handle or that does not prevent the device from working
-                case 7:     // 007 - LIBFPTR_ERROR_UNSUPPORTED_CAST - Неподдерживаемое преобразование типа параметра
-                case 11:    // 011 - LIBFPTR_ERROR_NOT_SUPPORTED - Не поддерживается в данной версии (драйвера или ККТ)
-                case 12:    // 012 - LIBFPTR_ERROR_INVALID_MODE - Не поддерживается в данном режиме
-                case 13:    // 013 - LIBFPTR_ERROR_INVALID_PARAM - Нeкорректное значение параметра
-                case 15:    // 015 - LIBFPTR_ERROR_UNKNOWN - Неизвестная ошибка -- STOPED HERE
-                case 68:    // 068 - LIBFPTR_ERROR_SHIFT_EXPIRED - Смена превысила 24 часа
-                default:
-                    sdErrorCode = SkiDataErrorCode.OtherWarning;
-                    fiscalDeviceReady = true;
-                    break;
-            }
-            //this.ErrorOccurred?.Invoke(this, new ErrorOccurredEventArgs(errorDescription, sdErrorCode, fiscalDeviceReady));
-            //if (deviceStateReady != fiscalDeviceReady)
-            //{
-            //    this.DeviceStateChanged?.Invoke(this, new EventArgs());
-            //    deviceStateReady = fiscalDeviceReady;
-            //}
-            return new StateInfo(fiscalDeviceReady, sdErrorCode, errorDescription);
         }
         #endregion
     }

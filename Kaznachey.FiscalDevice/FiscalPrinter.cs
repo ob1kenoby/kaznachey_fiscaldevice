@@ -91,13 +91,15 @@ namespace Kaznachey.FiscalDevice
                 }
                 if (!shiftClosed || !ResultToBool(fiscalPrinter.checkDocumentClosed()))
                 {
-                    kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {fiscalPrinter.errorDescription()}");
-                    kaznacheyDevice.CheckError();
+                    int errorCode = fiscalPrinter.errorCode();
+                    string errorDescription = fiscalPrinter.errorDescription();
+                    kaznacheyDevice.WriteTrace(TraceLevel.Error, $"Error while printing Z-report (shift not closed): {errorDescription}");
+                    CheckError(errorCode, errorDescription);
                 }
             }
             else
             {
-                kaznacheyDevice.CheckError();
+                CheckState();
             }
             CloseConnection();
             return shiftClosed;
@@ -195,7 +197,7 @@ namespace Kaznachey.FiscalDevice
                 }
                 if (!positionAdded)
                 {
-                    kaznacheyDevice.CheckError();
+                    CheckState();
                     positionsAdded = false;
                 }
             }
@@ -231,7 +233,7 @@ namespace Kaznachey.FiscalDevice
                 kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Add new payment: {payment.ToExtendedString()}");
                 if (!paymentAdded)
                 {
-                    kaznacheyDevice.CheckError();
+                    CheckState();
                     paymentsAdded = false;
                 }
                 if (isElectronicPayment)
@@ -259,7 +261,7 @@ namespace Kaznachey.FiscalDevice
             else
             {
                 kaznacheyDevice.WriteTrace(TraceLevel.Error, "Unable to close the receipt");
-                kaznacheyDevice.CheckError();
+                CheckState();
             }
             return transactionClosed;
         }
