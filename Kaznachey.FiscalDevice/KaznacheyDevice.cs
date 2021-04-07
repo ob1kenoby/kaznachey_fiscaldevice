@@ -9,7 +9,7 @@ using System.Diagnostics;
 
 namespace Kaznachey.FiscalDevice
 {
-    public class KaznacheyDevice : IFiscalDevice2
+    public class KaznacheyDevice : IFiscalDevice
     {
         #region SDInterfaceProperties
         public string DeviceId
@@ -126,7 +126,7 @@ namespace Kaznachey.FiscalDevice
             return new Result(result);
         }
 
-        public TransactionResult CloseTransaction()
+        public Result CloseTransaction()
         {
             bool transactionClosed = false;
             if (CurrentTransaction.IsOpen())
@@ -137,7 +137,7 @@ namespace Kaznachey.FiscalDevice
             {
                 WriteTrace(TraceLevel.Error, "There is no open transaction to close.");
             }
-            return new TransactionResult(transactionClosed, CurrentTransaction.TransactionID, "", new ReceiptElement[0]);
+            return new Result(transactionClosed);
         }
 
         public void Dispose()
@@ -207,18 +207,18 @@ namespace Kaznachey.FiscalDevice
 
         public Result VoidTransaction()
         {
-            bool closedTransaction = false;
+            bool transactionClosed = false;
             if (fiscalPrinter.OpenConnection())
             {
-                closedTransaction = fiscalPrinter.ResultToBool(fiscalPrinter.cancelReceipt());
+                transactionClosed = fiscalPrinter.ResultToBool(fiscalPrinter.cancelReceipt());
                 if (CurrentTransaction != null)
                     CurrentTransaction.Close();
                 fiscalPrinter.CloseConnection();
             }
-            return new Result(closedTransaction);
+            return new Result(transactionClosed);
         }
 
-        Result IFiscalDevice.CloseTransaction()
+        /* Result IFiscalDevice.CloseTransaction()
         {
             WriteTrace(TraceLevel.Error, "Used IFiscalDevice.CloseTransaction()!!!");
             return new Result(CloseTransaction().MethodSuccessful);
@@ -228,7 +228,7 @@ namespace Kaznachey.FiscalDevice
         {
             WriteTrace(TraceLevel.Error, "Used IFiscalDevice.VoidTransaction()!!!");
             return VoidTransaction();
-        }
+        } */
         #endregion
 
         #region Methods
