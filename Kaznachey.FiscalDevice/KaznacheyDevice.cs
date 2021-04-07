@@ -92,8 +92,8 @@ namespace Kaznachey.FiscalDevice
                     VoidTransaction();
                 }
             }
-            WriteTrace(TraceLevel.Verbose, $"Open Transaction ID {CurrentTransaction.TransactionID}");
             CurrentTransaction = new Transaction(this, fiscalPrinter, transactionData.ReferenceId);
+            WriteTrace(TraceLevel.Verbose, $"Open Transaction ID {CurrentTransaction.TransactionID}");
             return new Result(CurrentTransaction != null);
         }
 
