@@ -84,10 +84,13 @@ namespace Kaznachey.FiscalDevice
 
         public Result OpenTransaction(TransactionData transactionData)
         {
-            if (CurrentTransaction != null && CurrentTransaction.IsOpen())
+            if (CurrentTransaction != null)
             {
-                WriteTrace(TraceLevel.Verbose, $"Another Open Transaction Found. ID {CurrentTransaction.TransactionID}");
-                VoidTransaction();
+                if (CurrentTransaction.IsOpen())
+                {
+                    WriteTrace(TraceLevel.Verbose, $"Another Open Transaction Found. ID {CurrentTransaction.TransactionID}");
+                    VoidTransaction();
+                }
             }
             WriteTrace(TraceLevel.Verbose, $"Open Transaction ID {CurrentTransaction.TransactionID}");
             CurrentTransaction = new Transaction(this, fiscalPrinter, transactionData.ReferenceId);
