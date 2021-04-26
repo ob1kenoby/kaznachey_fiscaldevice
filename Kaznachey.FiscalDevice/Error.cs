@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using SkiData.FiscalDevices;
-using System.Diagnostics;
+﻿using SkiData.FiscalDevices;
 
 namespace Kaznachey.FiscalDevice
 {

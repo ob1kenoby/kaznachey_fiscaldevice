@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Atol.Drivers10.Fptr;
 using SkiData.FiscalDevices;
 using System.Diagnostics;
@@ -56,17 +53,10 @@ namespace Kaznachey.FiscalDevice
             // Test the connection
             if (OpenConnection())
             {
-                // Set the Cashier.
-                // TODO: Get cashiers name from the settings and set the parameter to fiscal device
-                // Enable it only if it's a desktop printer
-                // FiscalPrinter.setParam(1021, "Иванов Иван");
-                // FiscalPrinter.setParam(1203, "123456789047");
-                // Do not print receipts when opening the shift.
-                // TO DO: Get that from the settings file.
-                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
                 SetCurrentTime();
             }
             CloseConnection();
+
             kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Initialisation done");
         }
 
@@ -77,13 +67,21 @@ namespace Kaznachey.FiscalDevice
             {
                 // shiftClosed = fiscalPrinter.getParamInt(Constants.LIBFPTR_PARAM_SHIFT_STATE) == Constants.LIBFPTR_SS_CLOSED;
                 // kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Shift is not opened: {shiftClosed}");
-                // Set param to print Z-report
-                fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
                 // Print report
                 int attemptCount = 0;
                 while (!shiftClosed && attemptCount < 3)
                 {
                     attemptCount++;
+                    // Set the Cashier.
+                    // TODO: Get cashiers name from the settings and set the parameter to fiscal device
+                    // Enable it only if it's a desktop printer
+                    // FiscalPrinter.setParam(1021, "Иванов Иван");
+                    // FiscalPrinter.setParam(1203, "123456789047");
+                    // Do not print receipts when opening the shift.
+                    // TO DO: Get that from the settings file.
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_ELECTRONICALLY, true);
+                    // Set param to print Z-report
+                    fiscalPrinter.setParam(Constants.LIBFPTR_PARAM_REPORT_TYPE, Constants.LIBFPTR_RT_CLOSE_SHIFT);
                     shiftClosed = ResultToBool(fiscalPrinter.report());
                     kaznacheyDevice.WriteTrace(TraceLevel.Verbose, $"Attempt no {attemptCount}, shift closed: {shiftClosed}");
                     if (!shiftClosed && fiscalPrinter.errorCode() == 69)

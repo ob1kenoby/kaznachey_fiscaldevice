@@ -1,11 +1,9 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using SkiData.FiscalDevices;
 using Atol.Drivers10.Fptr;
 using System.Globalization;
 using System.Diagnostics;
+
 
 namespace Kaznachey.FiscalDevice
 {
